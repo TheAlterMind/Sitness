@@ -2,7 +2,7 @@ import { Popup } from 'antd-mobile'
 
 const ITEMS: { term: string; text: string }[] = [
   { term: 'The big ring', text: 'Fills as your next break gets closer. When it is full, it is time to move.' },
-  { term: 'The two small counters', text: 'Breaks and glasses of water so far today. They fill towards your daily goals.' },
+  { term: 'The two small counters', text: 'Breaks and glasses of water so far today. They fill towards your daily goals: one break, and one glass, for every break time in your schedule.' },
   { term: 'XP and levels', text: 'Every finished break earns XP. Levels get further apart as you go, and each has a title.' },
   { term: 'Combo', text: 'Breaks in a row. Each one adds 10% more XP, up to double. Skipping or ignoring a break resets it; snoozing does not.' },
   { term: 'Streak', text: 'Days in a row you reach your daily goal. Grace days mean one bad day does not wipe it, and days your schedule is off cannot break it.' },

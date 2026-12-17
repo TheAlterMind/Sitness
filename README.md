@@ -53,7 +53,7 @@ matters most: your combo, how close the next level is, or how many breaks are le
 your streak. Outside your hours the ring reads "Off hours" and the line gives the next break
 time. Two chips sit just under the header, each the same size as the buttons below: breaks
 today (clock) and water today (cup), icon plus number, with a soft accent fill that grows
-towards the daily goal. Two buttons at the bottom: Break now, and Pause. Pause opens a sheet:
+towards the daily goal (one per break time in your schedule). Two buttons at the bottom: Break now, and Pause. Pause opens a sheet:
 30 minutes, 1 hour, 2 hours, rest of today, or Turn off reminders (nothing until you turn them
 back on). While paused the ring says Paused with when it ends ("until 14:30", or "until
 tomorrow"), and the button reads Resume; while off, it reads Turn on.
@@ -179,8 +179,11 @@ finished, snoozed or paused:
 notification to tap, or the full-screen takeover if **Take over the screen** is on. If you are still
 on a Water or Reward screen, the break waits behind a notification rather than replacing it.
 
-The default 09:55–17:55 at 60 minutes gives nine breaks a day (09:55 … 17:55), so the goal of 8
-leaves one free miss. Each break uses part of its hour (the break itself, then water and the
+The default 09:55–17:55 at 60 minutes gives nine breaks a day (09:55 … 17:55). Both daily goals
+follow the schedule: the breaks goal is the number of break times in the day (nine here), and the
+water goal is one glass per break time (none while water tracking is off, which also hides the cup
+chip). Change the interval or the hours and the goals change with them; there are no separate goal
+sliders. Each break uses part of its hour (the break itself, then water and the
 reward screen), so the countdown after one starts a few minutes short of 60.
 
 Settings are in collapsible groups (Rhythm, How it alerts you, During the break, Water, Goals and

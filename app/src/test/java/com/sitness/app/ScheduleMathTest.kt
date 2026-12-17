@@ -36,6 +36,20 @@ class ScheduleMathTest {
     private fun next(r: ScheduleMath.Rules, from: Long, paused: Long = 0L) =
         ScheduleMath.computeNext(r, from, paused)
 
+    // ---------- break times per day (the daily goals) ----------
+
+    @Test fun slotsPerDayCountsTheClosingMinute() {
+        assertEquals(9, ScheduleMath.slotsPerDay(office()))                                  // 09:00 ... 17:00
+        assertEquals(14, ScheduleMath.slotsPerDay(ScheduleMath.Rules(60, 595, 1375, emptySet())))  // 09:55 ... 22:55
+        assertEquals(17, ScheduleMath.slotsPerDay(office(30)))
+        assertEquals(11, ScheduleMath.slotsPerDay(office(45)))                               // 09:00 ... 16:30
+    }
+
+    @Test fun slotsPerDayOvernightAndAllDay() {
+        assertEquals(5, ScheduleMath.slotsPerDay(ScheduleMath.Rules(60, 22 * 60, 2 * 60, emptySet())))  // 22, 23, 0, 1, 2
+        assertEquals(24, ScheduleMath.slotsPerDay(ScheduleMath.Rules(60, 600, 600, emptySet())))        // all day, hourly
+    }
+
     // ---------- the grid ----------
 
     @Test fun hourlyBreaksLandOnTheHour() {

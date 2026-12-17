@@ -43,9 +43,7 @@ object SettingsSpec {
 
         Prefs.TRACK_WATER to Bool,
         Prefs.DEFAULT_GLASSES to Num(0, 4),
-        Prefs.WATER_GOAL to Num(0, 20),
 
-        Prefs.DAILY_GOAL to Num(1, 24),
         Prefs.GRACE to Num(0, 3),
         Prefs.DIFFICULTY to Choice(setOf("casual", "standard", "hardcore")),
         Prefs.FULL_BONUS to Bool,
@@ -84,9 +82,7 @@ object SettingsSpec {
 
         put(Prefs.TRACK_WATER, Prefs.trackWater(c))
         put(Prefs.DEFAULT_GLASSES, Prefs.defaultGlasses(c))
-        put(Prefs.WATER_GOAL, Prefs.waterGoal(c))
 
-        put(Prefs.DAILY_GOAL, Prefs.dailyGoal(c))
         put(Prefs.GRACE, Prefs.grace(c))
         put(Prefs.DIFFICULTY, Prefs.difficulty(c))
         put(Prefs.FULL_BONUS, Prefs.fullBonus(c))

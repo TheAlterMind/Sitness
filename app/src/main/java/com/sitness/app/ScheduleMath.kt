@@ -45,6 +45,20 @@ object ScheduleMath {
     }
 
     /**
+     * How many grid slots one open window holds: the break times listed in Settings
+     * (09:55 to 22:55 every 60 min gives 14). The closing minute counts, as in [closeOf].
+     */
+    fun slotsPerDay(r: Rules): Int {
+        if (r.intervalMin <= 0) return 0
+        val span = when {
+            r.dayStart == r.dayEnd -> 24 * 60 - 1                  // all day: from midnight to 23:59
+            r.dayEnd > r.dayStart -> r.dayEnd - r.dayStart
+            else -> r.dayEnd + 24 * 60 - r.dayStart               // overnight
+        }
+        return span / r.intervalMin + 1
+    }
+
+    /**
      * The next break due after [from]. If reminders are paused until [pausedUntil], slots before
      * then are skipped and the first slot at or after it is used; the grid itself never moves.
      */

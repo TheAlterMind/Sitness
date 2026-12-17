@@ -76,15 +76,11 @@ export const GROUPS: Group[] = [
     title: 'Water',
     items: [
       { kind: 'switch', key: 'track_water', title: 'Track water', desc: 'Off skips the water screen entirely' },
-      { kind: 'slider', key: 'default_glasses', title: 'Starting count', desc: 'What the water screen opens on', dependsOn: 'track_water', min: 0, max: 4 },
-      { kind: 'slider', key: 'water_goal', title: 'Daily water goal', dependsOn: 'track_water', min: 0, max: 20 },
-    ],
+      { kind: 'slider', key: 'default_glasses', title: 'Starting count', desc: 'What the water screen opens on', dependsOn: 'track_water', min: 0, max: 4 },    ],
   },
   {
     title: 'Goals and scoring',
-    items: [
-      { kind: 'slider', key: 'daily_goal', title: 'Breaks per day', desc: 'Hitting this keeps your streak alive', min: 1, max: 24 },
-      { kind: 'slider', key: 'streak_grace', title: 'Streak grace days', desc: 'Active days you can miss before the streak resets', min: 0, max: 3 },
+    items: [      { kind: 'slider', key: 'streak_grace', title: 'Streak grace days', desc: 'Active days you can miss before the streak resets', min: 0, max: 3 },
       { kind: 'select', key: 'difficulty', title: 'Scoring difficulty', options: [
         { label: 'Casual (0.8x XP)', value: 'casual' }, { label: 'Standard (1.0x XP)', value: 'standard' }, { label: 'Hardcore (1.3x XP)', value: 'hardcore' }] },
       { kind: 'switch', key: 'full_duration_bonus', title: 'Bonus for the full duration', desc: 'Worth 5 XP' },

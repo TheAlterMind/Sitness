@@ -35,8 +35,8 @@ const DEFAULTS: Settings = {
   fullscreen_enabled: false, nudge_enabled: true, nudge_after: 5, nudge_max: 2, snooze_minutes: 10, snooze_max: 3,
   auto_start_timer: true, keep_screen_awake: true, exercise_pool: EXERCISES.map(e => e.id),
   rotation: 'least', reset_rotation_daily: true,
-  track_water: true, default_glasses: 1, water_goal: 8,
-  daily_goal: 8, streak_grace: 1, difficulty: 'standard', full_duration_bonus: true,
+  track_water: true, default_glasses: 1,
+  streak_grace: 1, difficulty: 'standard', full_duration_bonus: true,
   theme: 'system', accent: 'violet', time_format: '24', show_contextual_line: true,
 }
 
@@ -139,6 +139,10 @@ function tick() {
   if (!armedDue) armedDue = nextSlot()
 }
 
+/** Same rule as the native side: one break, and one glass, per break time in the day. */
+const dailyGoal = () => Math.max(1, daySlots(settings.day_start, settings.day_end, settings.interval_minutes).length)
+const waterGoal = () => (settings.track_water ? dailyGoal() : 0)
+
 function stateJson(): AppState {
   tick()
   const now = Date.now()
@@ -149,7 +153,7 @@ function stateJson(): AppState {
     inWindow: true, nextDue: settings.enabled ? Math.max(armedDue, pausedUntil) : 0,
     intervalMs: settings.interval_minutes * 60_000, windowStart: settings.day_start, use24h: settings.time_format === '24',
     xp: profile.xp, level: levelJson(profile.xp),
-    today: { completed: t.completed, goal: settings.daily_goal, water: t.water, waterGoal: settings.water_goal },
+    today: { completed: t.completed, goal: dailyGoal(), water: t.water, waterGoal: waterGoal() },
     combo: profile.combo, streak: profile.streak, showLine: settings.show_contextual_line, pending: false,
     notificationsOff: false, exactAlarmOff: false, accent: settings.accent, isDark: dark,
   }
@@ -160,7 +164,7 @@ function breakJson(): BreakInfo {
   return {
     stage: session.stage, totalMs: session.totalMs, elapsedMs: elapsedMs(session), running: session.runStart !== 0,
     exerciseId: session.exerciseId, exercises: exercisesJson(), elapsedSeconds: session.seconds,
-    defaultGlasses: settings.default_glasses, waterToday: today().water, waterGoal: settings.water_goal,
+    defaultGlasses: settings.default_glasses, waterToday: today().water, waterGoal: waterGoal(),
   }
 }
 
@@ -195,7 +199,7 @@ function commit(glasses: number): Reward {
     exTotal[s.exerciseId] = (exTotal[s.exerciseId] ?? 0) + 1
     exDaily[s.exerciseId] = (exDaily[s.exerciseId] ?? 0) + 1
 
-    if (t.completed >= settings.daily_goal && !t.goalMet) {
+    if (t.completed >= dailyGoal() && !t.goalMet) {
       t.goalMet = true; profile.streak++; goalHit = true
       const streak = profile.streak
       const streakXp = Math.min(100, 5 * streak)

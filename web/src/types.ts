@@ -121,8 +121,6 @@ export interface Settings {
   reset_rotation_daily: boolean
   track_water: boolean
   default_glasses: number
-  water_goal: number
-  daily_goal: number
   streak_grace: number
   difficulty: string
   full_duration_bonus: boolean

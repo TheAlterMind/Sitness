@@ -39,10 +39,8 @@ object Prefs {
     // Water
     const val TRACK_WATER = "track_water"
     const val DEFAULT_GLASSES = "default_glasses"
-    const val WATER_GOAL = "water_goal"
 
-    // Goals
-    const val DAILY_GOAL = "daily_goal"
+    // Goals (the daily break and water goals come from the schedule, see dailyGoal)
     const val GRACE = "streak_grace"
     const val DIFFICULTY = "difficulty"
     const val FULL_BONUS = "full_duration_bonus"
@@ -108,9 +106,10 @@ object Prefs {
 
     fun trackWater(c: Context) = sp(c).getBoolean(TRACK_WATER, true)
     fun defaultGlasses(c: Context) = sp(c).getInt(DEFAULT_GLASSES, 1)
-    fun waterGoal(c: Context) = sp(c).getInt(WATER_GOAL, 8)
+    /** Both daily goals follow the schedule: one break, and one glass, per break time in the day. */
+    fun waterGoal(c: Context) = if (trackWater(c)) dailyGoal(c) else 0
 
-    fun dailyGoal(c: Context) = sp(c).getInt(DAILY_GOAL, 8).coerceAtLeast(1)
+    fun dailyGoal(c: Context) = ScheduleMath.slotsPerDay(AlarmScheduler.rules(c)).coerceAtLeast(1)
     fun grace(c: Context) = sp(c).getInt(GRACE, 1)
     fun difficulty(c: Context): String = sp(c).getString(DIFFICULTY, "standard") ?: "standard"
     fun fullBonus(c: Context) = sp(c).getBoolean(FULL_BONUS, true)
