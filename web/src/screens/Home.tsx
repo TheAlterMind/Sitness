@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ActionSheet, Button, NoticeBar, Toast } from 'antd-mobile'
-import { HistogramOutline, QuestionCircleOutline, SetOutline } from 'antd-mobile-icons'
+import { HistogramOutline, SetOutline } from 'antd-mobile-icons'
 import { api } from '../bridge'
 import { friendlyError } from '../errors'
 import { useSwipe } from '../swipe'
@@ -10,6 +10,8 @@ import { ChipCounter } from '../components/ChipCounter'
 import { Ring } from '../components/Ring'
 import { clock, minuteOfDay, subtitle } from '../format'
 import type { AppState } from '../types'
+
+const HELP_SEEN_KEY = 'sitness.helpSeen'
 
 interface Props {
   state: AppState
@@ -73,7 +75,15 @@ export function Home({ state: s, refresh, onOpen }: Props) {
 
   // Swipe right for Stats, swipe left for Settings (Stats sits left of Home, Settings right).
   const swipe = useSwipe({ onLeft: () => onOpen('settings'), onRight: () => onOpen('stats') })
-  const [helpOpen, setHelpOpen] = useState(false)
+
+  // "How it works" opens by itself once, the first time Home is shown; afterwards it lives behind the ? on Stats.
+  const [helpOpen, setHelpOpen] = useState(() => {
+    try { return !localStorage.getItem(HELP_SEEN_KEY) } catch { return false }
+  })
+  const closeHelp = () => {
+    setHelpOpen(false)
+    try { localStorage.setItem(HELP_SEEN_KEY, '1') } catch { /* storage unavailable: it may show again next time */ }
+  }
 
   return (
     <div className="page home" {...swipe}>
@@ -83,7 +93,6 @@ export function Home({ state: s, refresh, onOpen }: Props) {
           <div className="title">Level {s.level.level} · <span style={{ color: 'var(--accent-text)' }}>{s.level.title}</span></div>
         </div>
         <div className="head-icons">
-          <button className="icon-btn" aria-label="How it works" onClick={() => setHelpOpen(true)}><QuestionCircleOutline /></button>
           <button className="icon-btn" aria-label="Stats" onClick={() => onOpen('stats')}><HistogramOutline /></button>
           <button className="icon-btn" aria-label="Settings" onClick={() => onOpen('settings')}><SetOutline /></button>
         </div>
@@ -129,7 +138,7 @@ export function Home({ state: s, refresh, onOpen }: Props) {
         </Button>
       </footer>
 
-      <HelpSheet visible={helpOpen} onClose={() => setHelpOpen(false)} />
+      <HelpSheet visible={helpOpen} onClose={closeHelp} />
     </div>
   )
 }

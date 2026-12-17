@@ -59,8 +59,7 @@ back on). While paused the ring says Paused with when it ends ("until 14:30", or
 tomorrow"), and the button reads Resume; while off, it reads Turn on.
 
 **Moving between screens.** Stats sits to the left of Home and Settings to the right, in the
-same order as the header icons (a **?** for the short "How it works" sheet, then Stats, then
-Settings). There is no bottom menu. Every switch follows that layout: the screen slides in from
+same order as the header icons (Stats, then Settings). There is no bottom menu. Every switch follows that layout: the screen slides in from
 the side where it sits (Settings from the right, Stats from the left) and the old one leaves
 the opposite way.
 
@@ -86,8 +85,9 @@ from, the level bar animates, and any badges you just unlocked appear as cards.
 XP to the next level; six tiles (breaks done, average per active day, 30-day rate, best combo,
 glasses, active days); exercise balance; the last seven days; and the badges, each with a mark
 for earned or locked. Below are Export (a JSON copy) and Reset, which uses the same confirmation
-as the one in Settings. A **?** on the hero card, and on Home, opens a short "How it works" sheet
-that explains the rings, XP and levels, combo and streak.
+as the one in Settings. A **?** on the hero card opens a short "How it works" sheet
+that explains the rings, XP and levels, combo and streak. The same sheet opens by itself once,
+the first time Home is shown.
 
 ---
 

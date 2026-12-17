@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="bg">#F4F6F7</color>
+    <!-- The app's dark page colour, behind the launcher icon artwork. -->
+    <color name="ic_launcher_background">#0F0D16</color>
 </resources>
