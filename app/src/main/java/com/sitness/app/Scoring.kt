@@ -8,7 +8,7 @@ class BreakResult(
     val lines: ArrayList<String>,   // "label|value"
     val levelBefore: Int,
     val goalHit: Boolean,
-    val badges: ArrayList<String>
+    val badges: ArrayList<Gamification.Unlock>
 )
 
 object Scoring {
@@ -80,9 +80,12 @@ object Scoring {
             if (milestoneXp > 0) lines.add("Streak milestone · $streak days|+$milestoneXp")
         }
 
-        val badges = ArrayList<String>()
-        Gamification.evaluate(c).forEach { badges.add(it.id) }
+        val badges = Gamification.evaluate(c)
+        badges.forEach {
+            earned += it.xp
+            lines.add("${it.title}|+${it.xp}")
+        }
 
-        return BreakResult(earned, lines, levelBefore, goalHit, badges)
+        return BreakResult(earned, lines, levelBefore, goalHit, ArrayList(badges))
     }
 }

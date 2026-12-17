@@ -7,7 +7,20 @@ import { useSwipe } from '../swipe'
 import { HelpSheet } from '../components/HelpSheet'
 import { PageTitle } from '../components/PageTitle'
 import { BarChart } from '../components/BarChart'
-import { CheckCircleIcon } from '../components/Icons'
+import { Medallion, romanOf } from '../components/Medallion'
+
+/** What each badge asks of you, in plain words, and the unit its counter is in. */
+const BADGE_GOAL: Record<string, [string, string]> = {
+  first: ['Take your very first break', ''],
+  ten: ['Finish breaks, any exercise counts', 'breaks'],
+  combo5: ['Take breaks in a row without skipping one', 'in a row'],
+  streak3: ['Hit your daily goal several days in a row', 'days'],
+  water: ['Days you drank your full water goal', 'days'],
+  perfect: ['Days you took every break on your schedule', 'days'],
+  hour: ['Total time spent moving in breaks', 'minutes'],
+  rounded: ['Try every exercise at least once', 'exercises'],
+  floorbadge: ['Breaks spent lying flat on the floor', 'times'],
+}
 import { confirmResetStats } from '../resetStats'
 import { weekdayLetter } from '../format'
 import { usePoll } from '../hooks'
@@ -96,20 +109,28 @@ export function Stats({ onBack }: { onBack: () => void }) {
       <section className="card">
         <div className="caption">BADGES</div>
         <div className="dim small gap-b">{s.badgeCount} of {s.badges.length}</div>
+        <div className="badge-grid">
         {s.badges.map(b => {
-          const got = b.unlockedAt > 0
+          const got = b.tier > 0
+          const name = b.tiered && got ? `${b.name} ${romanOf(b.tier)}` : b.name
+          const pct = b.target === null ? 100 : Math.max(0, Math.min(100, (b.progress / b.target) * 100))
+          const unit = b.target === 1 ? BADGE_GOAL[b.id]?.[1].replace(/s$/, '') : BADGE_GOAL[b.id]?.[1]
+          const status = b.target === null ? (b.tiered ? 'Top tier' : 'Earned') : `${Math.min(b.progress, b.target)} / ${b.target}${unit ? ` ${unit}` : ''}`
+          const detail = [got ? `${b.achieved}, ${unlockedDate(b.unlockedAt)}` : null, b.next ? `Next: ${b.next}` : null].filter(Boolean).join('. ')
           return (
-            <div className="badge-row" key={b.id}>
-              <span className={got ? 'badge-mark earned' : 'badge-mark'} aria-hidden="true">
-                {got ? <CheckCircleIcon size={18} /> : <span className="badge-empty" />}
-              </span>
-              <div>
-                <div className={got ? 'accent strong' : 'dim'}>{b.name}<span className="sr-only">{got ? ', earned' : ', locked'}</span></div>
-                <div className="dim small">{b.description}{got ? `  ·  ${unlockedDate(b.unlockedAt)}` : ''}</div>
+            <div className="badge-tile" key={b.id}>
+              <Medallion id={b.id} tier={b.tier} tiered={b.tiered} size={136} />
+              <div className={got ? 'strong' : 'dim'}>{name}<span className="sr-only">{got ? ', earned' : ', not earned yet'}. {detail}</span></div>
+              <div className="badge-goal small" aria-hidden>{BADGE_GOAL[b.id]?.[0] ?? b.achieved}</div>
+              {/* Every tile keeps the same slots (a one-off keeps an empty bar slot) so rows line up. */}
+              <div className="badge-foot">
+                <div className={`meter${b.target === null ? ' blank' : ''}`}><div className="fill on" style={{ width: `${pct}%` }} /></div>
+                <div className="dim small">{status}</div>
               </div>
             </div>
           )
         })}
+        </div>
       </section>
       </div>
       </div>

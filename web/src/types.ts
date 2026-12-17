@@ -65,18 +65,44 @@ export interface Reward {
   lines: string[]
   levelBefore: number
   goalHit: boolean
-  badges: string[]
+  badges: BadgeUnlock[]
   elapsed: number
   exerciseId: string
   glasses: number
   level: Level
 }
 
+/** One tier reached by a break, with everything its splash shows. */
+export interface BadgeUnlock {
+  id: string
+  /** "Getting Loose II", or the plain name for a one-off */
+  title: string
+  tier: number
+  tiered: boolean
+  xp: number
+  /** "20 breaks finished" */
+  achieved: string
+  /** "50 breaks", or null at the top tier */
+  next: string | null
+}
+
 export interface BadgeInfo {
   id: string
   name: string
-  description: string
-  /** Epoch ms, 0 if still locked */
+  tiered: boolean
+  /** Tiers reached so far, 0 if not earned yet */
+  tier: number
+  maxTier: number
+  /** Wording of the last tier reached, null if none */
+  achieved: string | null
+  /** Wording of the next target, null at the top tier */
+  next: string | null
+  progress: number
+  /** The next target, null at the top tier */
+  target: number | null
+  /** The target of the tier already reached (0 if none), where the progress bar starts */
+  from: number
+  /** Epoch ms of the latest tier, 0 if not earned yet */
   unlockedAt: number
 }
 

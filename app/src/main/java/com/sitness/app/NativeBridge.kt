@@ -138,6 +138,8 @@ class NativeBridge(private val activity: MainActivity) {
 
     private fun state(): JSONObject {
         BreakSession.expireStale(c)
+        // Grant tiers already passed before the next break is scored, so that break's tier still celebrates.
+        StatsStore.ensureBadgeTiers(c)
         // A break can now begin while the app is open (AlarmReceiver); keep the screen-awake flag in step.
         activity.syncWindow()
         val xp = StatsStore.xp(c)
@@ -226,12 +228,22 @@ class NativeBridge(private val activity: MainActivity) {
                 .put("upNext", !ex.manualOnly && pool.contains(ex.id) && StatsStore.rotationCount(c, ex.id) == least))
         }
 
-        val unlocked = StatsStore.badges(c)
+        StatsStore.ensureBadgeTiers(c)
+        var earned = 0
         val badges = JSONArray()
         Gamification.CATALOG.forEach { b ->
+            val tier = StatsStore.badgeTier(c, b.id)
+            if (tier > 0) earned++
+            val value = b.metric(c)
+            val target = b.targets.getOrNull(tier)     // null once the top tier is reached
             badges.put(JSONObject()
-                .put("id", b.id).put("name", b.name).put("description", b.description)
-                .put("unlockedAt", unlocked[b.id] ?: 0L))
+                .put("id", b.id).put("name", b.name).put("tiered", b.tiered)
+                .put("tier", tier).put("maxTier", b.targets.size)
+                .put("achieved", if (tier > 0) b.achieved(b.targets[tier - 1]) else JSONObject.NULL)
+                .put("next", target?.let { b.next(it) } ?: JSONObject.NULL)
+                .put("progress", value).put("target", target ?: JSONObject.NULL)
+                .put("from", if (tier > 0) b.targets[tier - 1] else 0)
+                .put("unlockedAt", StatsStore.badgeTierAt(c, b.id)))
         }
 
         return JSONObject()
@@ -244,7 +256,7 @@ class NativeBridge(private val activity: MainActivity) {
             .put("bestCombo", StatsStore.bestCombo(c))
             .put("glasses", StatsStore.totalWater(c))
             .put("activeDays", StatsStore.activeDaysCount(c))
-            .put("badgeCount", unlocked.size)
+            .put("badgeCount", earned)
             .put("rate30", if (scheduled == 0) JSONObject.NULL else completed * 100 / scheduled)
             .put("last7", last7)
             .put("exercises", exercises)

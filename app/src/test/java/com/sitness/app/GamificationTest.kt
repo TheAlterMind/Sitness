@@ -49,7 +49,26 @@ class GamificationTest {
     }
 
     @Test fun everyBadgeHasAUniqueId() {
-        assertEquals(12, Gamification.CATALOG.size)
-        assertEquals(12, Gamification.CATALOG.map { it.id }.toSet().size)
+        assertEquals(9, Gamification.CATALOG.size)
+        assertEquals(9, Gamification.CATALOG.map { it.id }.toSet().size)
+    }
+
+    @Test fun badgeLaddersClimb() {
+        Gamification.CATALOG.forEach { b -> assertEquals(b.id, b.targets.sorted().distinct(), b.targets) }
+        assertEquals(listOf(10, 20, 50, 100, 500, 1000), Gamification.byId("ten")!!.targets)
+        assertEquals(listOf("first", "rounded"), Gamification.CATALOG.filter { !it.tiered }.map { it.id })
+    }
+
+    @Test fun tierCountsTheTargetsReached() {
+        val t = listOf(10, 20, 50, 100, 500, 1000)
+        assertEquals(listOf(0, 1, 1, 2, 3, 5, 6, 6), listOf(0, 10, 19, 20, 50, 999, 1000, 5000).map { Gamification.tierFor(it, t) })
+    }
+
+    @Test fun tierXpDoublesFromFifty() {
+        assertEquals(listOf(50, 100, 200, 400, 800, 1600), (1..6).map { Gamification.tierXp(it) })
+    }
+
+    @Test fun romanNumeralsForTiers() {
+        assertEquals(listOf("I", "II", "III", "IV", "V", "VI"), (1..6).map { Gamification.roman(it) })
     }
 }

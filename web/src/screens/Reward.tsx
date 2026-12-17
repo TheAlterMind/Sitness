@@ -3,12 +3,14 @@ import { Button, ProgressBar, Toast } from 'antd-mobile'
 import { api } from '../bridge'
 import { friendlyError } from '../errors'
 import { CheckCircleIcon } from '../components/Icons'
+import { BadgeSplash } from '../components/BadgeSplash'
 import { useCountUp, usePoll } from '../hooks'
 
 export function Reward({ refresh }: { refresh: () => void }) {
   const [reward] = usePoll(api.getReward, null)
   const [stats] = usePoll(api.getStats, null)
   const [bar, setBar] = useState(0)
+  const [splash, setSplash] = useState<number | null>(null)
   const xp = useCountUp(reward?.xp ?? 0)
 
   // Let the level bar start empty and slide to its value.
@@ -33,13 +35,16 @@ export function Reward({ refresh }: { refresh: () => void }) {
   const sub = [`${minutes} min`, exName, reward.glasses > 0 ? `${reward.glasses} glass${reward.glasses > 1 ? 'es' : ''}` : '']
     .filter(Boolean).join(' · ')
 
-  const badges = reward.badges
-    .map(id => stats?.badges.find(b => b.id === id))
-    .filter((b): b is NonNullable<typeof b> => !!b)
-
   const close = () => {
     try { api.closeReward() } catch (e) { Toast.show({ content: friendlyError(e, 'close this screen') }) }
     refresh()
+  }
+
+  // Done first shows one splash per badge tier this break reached, then leaves.
+  const done = () => (reward.badges.length ? setSplash(0) : close())
+  if (splash !== null && reward.badges[splash]) {
+    const next = () => (splash + 1 < reward.badges.length ? setSplash(splash + 1) : close())
+    return <BadgeSplash unlock={reward.badges[splash]} onNext={next} />
   }
 
   return (
@@ -71,17 +76,10 @@ export function Reward({ refresh }: { refresh: () => void }) {
           <ProgressBar percent={bar} className="level-bar" />
         </section>
 
-        {badges.map(b => (
-          <section className="card badge-card" key={b.id}>
-            <div className="category">BADGE UNLOCKED</div>
-            <div className="badge-name">{b.name}</div>
-            <div className="dim small">{b.description}</div>
-          </section>
-        ))}
       </div>
 
       <footer className="actions single">
-        <Button color="primary" size="large" block onClick={close}>Done</Button>
+        <Button color="primary" size="large" block onClick={done}>Done</Button>
       </footer>
     </div>
   )

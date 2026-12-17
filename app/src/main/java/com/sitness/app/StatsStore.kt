@@ -112,20 +112,65 @@ object StatsStore {
     fun todayCount(c: Context, id: String) = rotationCount(c, id)
 
     // --- badges ---
-    fun badges(c: Context): Map<String, Long> {
-        val o = root(c).getJSONObject("badges")
-        val out = HashMap<String, Long>()
-        val it = o.keys()
-        while (it.hasNext()) { val k = it.next(); out[k] = o.optLong(k, 0L) }
-        return out
+    // "badges" holds the old one-off unlock dates and is only read by the migration below.
+
+    fun waterDays(c: Context) = profile(c).optInt("waterDays", 0)
+    fun perfectDays(c: Context) = profile(c).optInt("perfectDays", 0)
+
+    /** Tier reached per badge: {"ten": {"t": 2, "at": <ms of the latest tier>}}. */
+    private fun tiers(c: Context): JSONObject {
+        val r = root(c)
+        if (!r.has("tiers")) r.put("tiers", JSONObject())
+        return r.getJSONObject("tiers")
     }
 
-    fun unlock(c: Context, id: String): Boolean {
-        val o = root(c).getJSONObject("badges")
-        if (o.has(id)) return false
-        o.put(id, System.currentTimeMillis())
+    fun badgeTier(c: Context, id: String) = tiers(c).optJSONObject(id)?.optInt("t", 0) ?: 0
+    fun badgeTierAt(c: Context, id: String) = tiers(c).optJSONObject(id)?.optLong("at", 0L) ?: 0L
+
+    fun setBadgeTier(c: Context, id: String, tier: Int, at: Long = System.currentTimeMillis()) {
+        tiers(c).put(id, JSONObject().put("t", tier).put("at", at))
         persist(c)
-        return true
+    }
+
+    /** Adds one to [counter] the first time today, using a flag on today's record. */
+    fun countDayOnce(c: Context, dayFlag: String, counter: String) {
+        val d = dayObj(c, todayKey())
+        if (d.optBoolean(dayFlag, false)) return
+        d.put(dayFlag, true)
+        bump(profile(c), counter, 1)
+        persist(c)
+    }
+
+    /**
+     * Once, when tiered badges first run: counts past water and perfect days from the history
+     * (against today's goals; the history does not keep old ones), then grants every tier already
+     * passed without a splash or XP, so an update does not bring a pile of celebrations.
+     * Dates from the old one-off badges are kept where the badge still exists.
+     */
+    fun ensureBadgeTiers(c: Context) {
+        if (root(c).has("tiers")) return
+        val waterGoal = Prefs.waterGoal(c)
+        val dayGoal = Prefs.dailyGoal(c)
+        var water = 0
+        var perfect = 0
+        val d = days(c)
+        val it = d.keys()
+        while (it.hasNext()) {
+            val o = d.getJSONObject(it.next())
+            if (waterGoal > 0 && o.optInt("water") >= waterGoal) { water++; o.put("waterHit", true) }
+            if (o.optInt("completed") >= dayGoal && o.optInt("skipped") == 0 && o.optInt("missed") == 0) { perfect++; o.put("perfectHit", true) }
+        }
+        val p = profile(c)
+        p.put("waterDays", water)
+        p.put("perfectDays", perfect)
+
+        val old = root(c).getJSONObject("badges")
+        tiers(c)
+        Gamification.CATALOG.forEach { b ->
+            val t = Gamification.tierFor(b.metric(c), b.targets)
+            if (t > 0) tiers(c).put(b.id, JSONObject().put("t", t).put("at", old.optLong(b.id, System.currentTimeMillis())))
+        }
+        persist(c)
     }
 
     // --- recording ---

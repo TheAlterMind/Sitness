@@ -141,7 +141,12 @@ object BreakSession {
             .put("lines", JSONArray(r.lines))
             .put("levelBefore", r.levelBefore)
             .put("goalHit", r.goalHit)
-            .put("badges", JSONArray(r.badges))
+            .put("badges", JSONArray(r.badges.map {
+                // Everything the splash shows, fixed now so it reads the same if the page reloads.
+                JSONObject().put("id", it.badge.id).put("title", it.title).put("tier", it.tier)
+                    .put("tiered", it.badge.tiered).put("xp", it.xp)
+                    .put("achieved", it.achieved).put("next", it.next ?: JSONObject.NULL)
+            }))
             .put("elapsed", seconds)
             .put("exerciseId", exercise)
             .put("glasses", g)

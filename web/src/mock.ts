@@ -2,7 +2,7 @@
 // It mirrors what the Kotlin side returns; the numbers are made up and live only in memory.
 
 import { daySlots } from './format'
-import type { AppState, BadgeInfo, BreakInfo, ExerciseInfo, Level, Reward, SettingKey, Settings, Stats } from './types'
+import type { AppState, BadgeInfo, BadgeUnlock,BreakInfo, ExerciseInfo, Level, Reward, SettingKey, Settings, Stats } from './types'
 
 const EXERCISES = [
   { id: 'squats', name: '10 squats', category: 'strength', instruction: 'Feet shoulder-width. Sit back and down, chest up, heels planted.', manualOnly: false },
@@ -13,20 +13,32 @@ const EXERCISES = [
   { id: 'fascia', name: 'Assorted stretches', category: 'mobility', instruction: 'Slow, long holds. Find what feels bound and breathe into it.', manualOnly: false },
 ]
 
-const BADGES = [
-  ['first', 'Ice Breaker', 'Finish your first break'],
-  ['ten', 'Getting Loose', 'Finish 10 breaks'],
-  ['fifty', 'Habit Forming', 'Finish 50 breaks'],
-  ['combo5', 'On a Roll', '5 breaks back to back'],
-  ['combo10', 'Unbroken', '10 breaks back to back'],
-  ['streak3', 'Three in a Row', 'Hit your goal 3 days running'],
-  ['streak7', 'Full Week', 'Hit your goal 7 days running'],
-  ['water', 'Well Watered', 'Hit your water goal in a day'],
-  ['perfect', 'Clean Sheet', 'Every break in a day, none skipped'],
-  ['hour', 'First Hour', '60 minutes of breaks in total'],
-  ['rounded', 'Well Rounded', 'Try all six exercises'],
-  ['floorbadge', 'Flat Out', 'Lie on the floor 10 times'],
-] as const
+/** Same ladders, wording and metrics as Gamification.CATALOG on the native side. */
+const BADGES: { id: string; name: string; targets: number[]; achieved: (n: number) => string; next: (n: number) => string; metric: () => number }[] = [
+  { id: 'first', name: 'Ice Breaker', targets: [1], achieved: () => 'Your first break', next: () => 'Finish your first break', metric: () => profile.totalBreaks },
+  { id: 'ten', name: 'Getting Loose', targets: [10, 20, 50, 100, 500, 1000], achieved: n => `${n} breaks finished`, next: n => `${n} breaks`, metric: () => profile.totalBreaks },
+  { id: 'combo5', name: 'On a Roll', targets: [5, 10, 20, 50], achieved: n => `${n} breaks back to back`, next: n => `${n} back to back`, metric: () => profile.bestCombo },
+  { id: 'streak3', name: 'On Track', targets: [3, 7, 14, 30, 100], achieved: n => `Goal hit ${n} days running`, next: n => `${n} days running`, metric: () => profile.longestStreak },
+  { id: 'water', name: 'Well Watered', targets: [1, 5, 10, 30, 100], achieved: n => (n === 1 ? 'Water goal hit' : `Water goal hit on ${n} days`), next: n => (n === 1 ? "1 day at your water goal" : `${n} days at your water goal`), metric: () => profile.waterDays },
+  { id: 'perfect', name: 'Clean Sheet', targets: [1, 5, 10, 30, 100], achieved: n => (n === 1 ? 'A day with every break taken' : `${n} days with every break taken`), next: n => (n === 1 ? "1 perfect day" : `${n} perfect days`), metric: () => profile.perfectDays },
+  { id: 'hour', name: 'In Motion', targets: [60, 300, 600, 1500, 3000], achieved: n => `${n} minutes of breaks`, next: n => `${n} minutes`, metric: () => Math.floor(profile.totalSeconds / 60) },
+  { id: 'rounded', name: 'Well Rounded', targets: [6], achieved: () => 'Tried all 6 exercises', next: () => 'Try all 6 exercises', metric: () => Object.values(exTotal).filter(v => v > 0).length },
+  { id: 'floorbadge', name: 'Flat Out', targets: [10, 20, 50, 100], achieved: n => `On the floor ${n} times`, next: n => `${n} times on the floor`, metric: () => exTotal.floor ?? 0 },
+]
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI']
+
+/** Preview only: every splash there is, one per badge tier, for the ?gallery=splash page. */
+export function allUnlocks(): BadgeUnlock[] {
+  return BADGES.flatMap(b => b.targets.map((target, i) => {
+    const tier = i + 1, tiered = b.targets.length > 1
+    return {
+      id: b.id, title: tiered ? `${b.name} ${ROMAN[tier]}` : b.name, tier, tiered, xp: tierXp(tier),
+      achieved: b.achieved(target), next: b.targets[tier] ? b.next(b.targets[tier]) : null,
+    }
+  }))
+}
+const tierFor = (v: number, t: number[]) => t.filter(x => v >= x).length
+const tierXp = (t: number) => 50 * 2 ** (t - 1)
 
 const DEFAULTS: Settings = {
   enabled: true, interval_minutes: 60, break_minutes: 5, day_start: 595, day_end: 1075,
@@ -59,11 +71,22 @@ function levelJson(xp: number): Level {
 
 // ---- in-memory data ----
 let settings: Settings = { ...DEFAULTS }
-const profile = { xp: 180, totalBreaks: 18, totalSeconds: 5400, totalWater: 15, streak: 3, longestStreak: 5, combo: 2, bestCombo: 6 }
+// 19 breaks, so the next one in the preview reaches Getting Loose II and shows the splash.
+const profile = { xp: 180, totalBreaks: 19, totalSeconds: 5400, totalWater: 15, streak: 3, longestStreak: 5, combo: 2, bestCombo: 6, waterDays: 2, perfectDays: 0 }
 const exTotal: Record<string, number> = { squats: 5, steps: 4, wallsit: 3, floor: 1, kickbacks: 3, fascia: 2 }
 const exDaily: Record<string, number> = { squats: 1, steps: 1 }
-const unlocked: Record<string, number> = { first: Date.now() - 6 * 864e5, ten: Date.now() - 3 * 864e5, combo5: Date.now() - 2 * 864e5 }
-const days: Record<string, { scheduled: number; completed: number; water: number; goalMet: boolean }> = {}
+// Preview only: ?demo=tiers fills the counts so every tier frame (II to VI) shows on Stats.
+if (new URLSearchParams(location.search).get('demo') === 'tiers') {
+  Object.assign(profile, { totalBreaks: 1000, bestCombo: 20, longestStreak: 30, waterDays: 5, perfectDays: 100, totalSeconds: 1500 * 60 })
+  exTotal.floor = 100
+}
+/** Tier reached per badge, and when. Starts with what the profile above has already passed. */
+const tiers: Record<string, { t: number; at: number }> = {}
+for (const b of BADGES) {
+  const t = tierFor(b.metric(), b.targets)
+  if (t) tiers[b.id] = { t, at: Date.now() - 3 * 864e5 }
+}
+const days: Record<string, { scheduled: number; completed: number; water: number; goalMet: boolean; waterHit?: boolean }> = {}
 for (let i = 6; i >= 0; i--) {
   const d = new Date(); d.setDate(d.getDate() - i)
   const done = i === 0 ? 2 : [5, 8, 6, 7, 3, 8][i - 1] ?? 4
@@ -174,7 +197,7 @@ function commit(glasses: number): Reward {
   const lines: string[] = []
   let earned = 0
   let goalHit = false
-  const badges: string[] = []
+  const badges: BadgeUnlock[] = []
 
   if (s.seconds < 30) {
     profile.combo = 0
@@ -210,8 +233,20 @@ function commit(glasses: number): Reward {
       if (streakXp > 0) lines.push(`Streak · ${streak} day${streak > 1 ? 's' : ''}|+${streakXp}`)
       if (milestoneXp > 0) lines.push(`Streak milestone · ${streak} days|+${milestoneXp}`)
     }
-    if (profile.totalBreaks >= 20 && !unlocked.ten) { unlocked.ten = Date.now(); badges.push('ten') }
-    if (profile.combo >= 5 && !unlocked.combo5) { unlocked.combo5 = Date.now(); badges.push('combo5') }
+    if (t.water >= waterGoal() && waterGoal() > 0 && !t.waterHit) { t.waterHit = true; profile.waterDays++ }
+    for (const b of BADGES) {
+      const have = tiers[b.id]?.t ?? 0
+      const reach = tierFor(b.metric(), b.targets)
+      for (let n = have + 1; n <= reach; n++) {
+        const xp = tierXp(n)
+        const tiered = b.targets.length > 1
+        const title = tiered ? `${b.name} ${ROMAN[n]}` : b.name
+        badges.push({ id: b.id, title, tier: n, tiered, xp, achieved: b.achieved(b.targets[n - 1]), next: b.targets[n] ? b.next(b.targets[n]) : null })
+        profile.xp += xp; earned += xp
+        lines.push(`${title}|+${xp}`)
+      }
+      if (reach > have) tiers[b.id] = { t: reach, at: Date.now() }
+    }
   }
 
   const reward: Reward = {
@@ -233,12 +268,20 @@ function statsJson(): Stats {
   const least = elig.length ? Math.min(...elig.map(e => cnt(e.id))) : 0
   const scheduled = Object.values(days).reduce((a, d) => a + d.scheduled, 0)
   const completed = Object.values(days).reduce((a, d) => a + d.completed, 0)
-  const badges: BadgeInfo[] = BADGES.map(([id, name, description]) => ({ id, name, description, unlockedAt: unlocked[id] ?? 0 }))
+  const badges: BadgeInfo[] = BADGES.map(b => {
+    const tier = tiers[b.id]?.t ?? 0
+    const target = b.targets[tier] ?? null
+    return {
+      id: b.id, name: b.name, tiered: b.targets.length > 1, tier, maxTier: b.targets.length,
+      achieved: tier ? b.achieved(b.targets[tier - 1]) : null, next: target === null ? null : b.next(target),
+      progress: b.metric(), target, from: tier ? b.targets[tier - 1] : 0, unlockedAt: tiers[b.id]?.at ?? 0,
+    }
+  })
   return {
     xp: profile.xp, level: levelJson(profile.xp), totalBreaks: profile.totalBreaks,
     minutes: Math.floor(profile.totalSeconds / 60), streak: profile.streak, bestStreak: profile.longestStreak,
     bestCombo: profile.bestCombo, glasses: profile.totalWater, activeDays: Object.keys(days).length,
-    badgeCount: Object.keys(unlocked).length, rate30: scheduled ? Math.floor((completed * 100) / scheduled) : null,
+    badgeCount: Object.keys(tiers).length, rate30: scheduled ? Math.floor((completed * 100) / scheduled) : null,
     last7: keys,
     exercises: EXERCISES.map(e => ({
       id: e.id, name: e.name, manualOnly: e.manualOnly, inPool: inPool(e.id), total: exTotal[e.id] ?? 0,
@@ -260,7 +303,8 @@ export function mockCall(method: string, a: unknown[]): unknown {
     case 'resetSettings': settings = { ...DEFAULTS }; armedDue = 0; return { ...settings }
     case 'resetStats': profile.xp = 0; profile.totalBreaks = 0; profile.totalSeconds = 0; profile.totalWater = 0
       profile.streak = 0; profile.longestStreak = 0; profile.combo = 0; profile.bestCombo = 0
-      for (const k of Object.keys(unlocked)) delete unlocked[k]
+      profile.waterDays = 0; profile.perfectDays = 0
+      for (const k of Object.keys(tiers)) delete tiers[k]
       for (const k of Object.keys(exTotal)) exTotal[k] = 0
       return true
 

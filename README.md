@@ -79,12 +79,16 @@ are icons at the top. Done is a single button at the bottom.
 **Water** — one question, a counter, Done.
 
 **Reward** — XP counts up from zero, an itemised breakdown shows where it came
-from, the level bar animates, and any badges you just unlocked appear as cards.
+from, the level bar animates, and any badge tier the break reached is listed with its XP.
+Done then shows a full-screen splash for each new tier (the medallion, "Getting Loose II",
+what it took, the XP, and the next target), and Nice moves on. The medal lands, confetti
+bursts out from behind it, the lines rise in one after another and the XP counts up (about
+1 s; none of it under reduced motion).
 
 **Stats** — a hero card with the current streak (and your best), your level and title, and the
 XP to the next level; six tiles (breaks done, average per active day, 30-day rate, best combo,
-glasses, active days); exercise balance; the last seven days; and the badges, each with a mark
-for earned or locked. Below are Export (a JSON copy) and Reset, which uses the same confirmation
+glasses, active days); exercise balance; the last seven days; and the badges, each with its
+medallion, tier, and progress to the next target (dimmed until earned). Below are Export (a JSON copy) and Reset, which uses the same confirmation
 as the one in Settings. A **?** on the hero card opens a short "How it works" sheet
 that explains the rings, XP and levels, combo and streak. The same sheet opens by itself once,
 the first time Home is shown.
@@ -133,8 +137,28 @@ Tapping Done in under 30 seconds earns nothing and counts as a skipped break.
 with a title from Desk Dweller up to Perpetual. **Streaks** count days you hit the
 goal, with grace days so one bad day does not wipe the slate. Only days the schedule
 runs can be missed, so a weekend off does not break a streak. **Combos** reset when
-you skip or ignore a break. Snoozing does not. Twelve **badges** cover volume,
-streaks, combos, hydration, variety and the floor exercise.
+you skip or ignore a break. Snoozing does not.
+
+**Badges** climb tiers. Each target reached is a tier, shown as a Roman numeral after the name,
+and pays `50 × 2^(tier−1)` XP (50, 100, 200, 400, 800, 1600); the two one-offs pay 50.
+
+| Badge | Counts | Tiers |
+|---|---|---|
+| Ice Breaker | your first break | one-off |
+| Getting Loose | breaks finished | 10, 20, 50, 100, 500, 1000 |
+| On a Roll | best combo | 5, 10, 20, 50 |
+| On Track | longest goal streak, days | 3, 7, 14, 30, 100 |
+| Well Watered | days the water goal was hit | 1, 5, 10, 30, 100 |
+| Clean Sheet | days with every break taken, none skipped or missed | 1, 5, 10, 30, 100 |
+| In Motion | minutes of breaks | 60, 300, 600, 1500, 3000 |
+| Well Rounded | all six exercises tried | one-off |
+| Flat Out | times on the floor | 10, 20, 50, 100 |
+
+The medallion frame gains detail per tier: notches, a second ring, laurels, then a wreath and a star.
+When tiers first arrived, tiers already passed were granted quietly (no splash, no XP), and past
+water and perfect days were counted from the history against the goals of that day the app first
+ran them. In the browser preview, `?demo=tiers` fills the counts to show every frame, and `?gallery=splash` shows every splash
+side by side (tap one to play it full screen).
 
 ---
 
