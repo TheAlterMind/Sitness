@@ -43,6 +43,7 @@ object Prefs {
     const val THEME = "theme"
     const val ACCENT = "accent"
     const val TIME_FORMAT = "time_format"
+    const val METER_STYLE = "meter_style"
     const val SHOW_LINE = "show_contextual_line"
 
     // Runtime (not shown in settings)
@@ -104,6 +105,8 @@ object Prefs {
 
     fun theme(c: Context): String = sp(c).getString(THEME, "system") ?: "system"
     fun accent(c: Context): String = sp(c).getString(ACCENT, "violet") ?: "violet"
+    /** Which of the six matching designs Home draws for both the timer ring and the breaks meter ("1".."6"). */
+    fun meterStyle(c: Context): String = sp(c).getString(METER_STYLE, "3") ?: "3"
     fun use24h(c: Context) = (sp(c).getString(TIME_FORMAT, "24") ?: "24") == "24"
     fun showLine(c: Context) = sp(c).getBoolean(SHOW_LINE, true)
 

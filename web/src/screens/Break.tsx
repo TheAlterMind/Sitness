@@ -7,14 +7,17 @@ import { CloseIcon, ExerciseIcon } from '../components/Icons'
 import { Vessel } from '../components/Vessel'
 import { clock } from '../format'
 import { usePoll } from '../hooks'
-import squats from '../assets/exercises/squats.jpg'
-import steps from '../assets/exercises/steps.jpg'
-import wallsit from '../assets/exercises/wallsit.jpg'
-import floor from '../assets/exercises/floor.jpg'
-import kickbacks from '../assets/exercises/kickbacks.jpg'
-import fascia from '../assets/exercises/fascia.jpg'
+import { getAccent, getIsDark } from '../theme'
 
-const PICTURES: Record<string, string> = { squats, steps, wallsit, floor, kickbacks, fascia }
+// One set of pictures per accent colour: the violet originals, and teal, amber and coral versions
+// recoloured from them (named <exercise>-<accent>.jpg). Bundled, so the app stays offline.
+const FILES = import.meta.glob('../assets/exercises/*.jpg', { eager: true, import: 'default' }) as Record<string, string>
+// Each also has a -light version drawn on a white ground for the light theme.
+function picture(id: string, accent: string, dark: boolean): string | undefined {
+  const name = accent === 'violet' ? id : `${id}-${accent}`
+  const file = (n: string) => FILES[`../assets/exercises/${n}.jpg`]
+  return (dark ? undefined : file(`${name}-light`) ?? file(`${id}-light`)) ?? file(name) ?? file(id)
+}
 
 /** Asks to skip. Exposed so the Back button can use the same confirmation. */
 export function confirmSkip(done: () => void) {
@@ -58,6 +61,8 @@ export function Break({ refresh }: { refresh: () => void }) {
 
   const exerciseIndex = Math.max(0, info.exercises.findIndex(e => e.id === info.exerciseId))
   const chosen = info.exercises[exerciseIndex]
+  const accent = getAccent()
+  const dark = getIsDark()
 
   return (
     <div className="page break">
@@ -91,8 +96,8 @@ export function Break({ refresh }: { refresh: () => void }) {
               {info.exercises.map(ex => (
                 <Swiper.Item key={ex.id}>
                   <article className="card exercise">
-                    {PICTURES[ex.id]
-                      ? <img className="ex-picture" src={PICTURES[ex.id]} alt="" draggable={false} />
+                    {picture(ex.id, accent, dark)
+                      ? <img className="ex-picture" src={picture(ex.id, accent, dark)} alt="" draggable={false} />
                       : <span className="ex-icon"><ExerciseIcon id={ex.id} size={40} /></span>}
                     <div className="ex-body">
                       <div className="ex-meta">

@@ -161,6 +161,7 @@ class NativeBridge(private val activity: MainActivity) {
             .put("notificationsOff", !NotificationHelper.canNotify(c))
             .put("exactAlarmOff", !AlarmScheduler.canScheduleExact(c))
             .put("accent", Prefs.accent(c))
+            .put("meterStyle", Prefs.meterStyle(c))
             .put("isDark", activity.isDark())
     }
 

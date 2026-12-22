@@ -88,6 +88,9 @@ export const GROUPS: Group[] = [
         { label: 'Violet', value: 'violet' }, { label: 'Teal', value: 'teal' }, { label: 'Amber', value: 'amber' }, { label: 'Coral', value: 'coral' }] },
       { kind: 'select', key: 'time_format', title: 'Time format', options: [
         { label: '24-hour', value: '24' }, { label: '12-hour', value: '12' }] },
+      { kind: 'select', key: 'meter_style', title: 'Dial style', desc: 'The timer ring and the breaks meter on Home, as a matching pair', options: [
+        { label: '1 · Minimal', value: '1' }, { label: '2 · Framed', value: '2' }, { label: '3 · Classic', value: '3' },
+        { label: '4 · Studio', value: '4' }, { label: '5 · Precision', value: '5' }, { label: '6 · Instrument', value: '6' }] },
       { kind: 'switch', key: 'show_contextual_line', title: 'Show the contextual line', desc: 'Streak and combo prompts under the countdown' },
     ],
   },

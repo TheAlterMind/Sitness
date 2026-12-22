@@ -53,7 +53,11 @@ matters most: your combo, how close the next level is, or how many breaks are le
 your streak. Outside your hours the ring reads "Off hours" and the line gives the next break
 time. Under the ring, a needle meter (styled after an audio level meter) shows breaks today: the
 scale runs from 0 to the daily goal (one per break time in your schedule), with a numbered long
-tick per break, and the needle and a violet band sit at the count. Two buttons at the bottom: Break now, and Pause. Pause opens a sheet:
+tick per break, and the needle and a violet band sit at the count. The ring and the meter come in six
+matching pairs, chosen with one setting, Settings → Appearance → Dial style (Minimal, Framed,
+Classic (default), Studio, Precision, Instrument), all drawn without panels or frames. Ring designs
+3–6 carry a scale numbered from the reminder interval (60 min → 0/15/30/45). The browser preview
+shows them side by side at `?gallery=rings` and `?gallery=meters`. Two buttons at the bottom: Break now, and Pause. Pause opens a sheet:
 30 minutes, 1 hour, 2 hours, rest of today, or Turn off reminders (nothing until you turn them
 back on). While paused the ring says Paused with when it ends ("until 14:30", or "until
 tomorrow"), and the button reads Resume; while off, it reads Turn on.
@@ -75,7 +79,10 @@ the opposite way.
 water over the break length (five minutes by default) while you do the exercise and drink a glass of water; the
 countdown reads inside it, and there is no pause. The break opens on whichever exercise you
 have done least today (the same one the reminder named); swipe left or right to pick a different one.
-Each card has an illustration of its exercise (`web/src/assets/exercises/`). Skip is an icon at the top. The button
+Each card has an illustration of its exercise (`web/src/assets/exercises/`), coloured to match the accent:
+`<id>.jpg` is the violet original and `<id>-teal.jpg`, `<id>-amber.jpg`, `<id>-coral.jpg` are recoloured copies
+(a missing copy falls back to the violet one). Each also has a `-light` version (`<id>-light.jpg`,
+`<id>-teal-light.jpg`, …) with a white ground and soft grey skin, used in the light theme. Skip is an icon at the top. The button
 reads "Let's go!": tapping it locks in the exercise, the cards give way to the vessel with its countdown and the
 exercise name, and from then on everything is automatic. When the vessel is full the break counts by itself and the reward
 appears. There is no Done button, no minimum time and no water screen: a glass of water is part of every break.
@@ -210,11 +217,16 @@ includes a glass of water, so there is no separate water goal. Change the interv
 changes with it; there is no goal slider.
 
 Settings are in collapsible groups (Rhythm, How it alerts you, During the break, Goals and
-scoring, Appearance, Reliability, Data; one open at a time, Rhythm first). A "Your break times" card
+scoring, Appearance, Reliability, Data; one open at a time, Rhythm first). Opening a group keeps
+its header at the top of the screen, so it always shows from its first setting. Choices (accent
+colour, theme, dial style, interface size, font and the rest) open a list from the bottom: tap an
+option and it is saved and the list closes, with no wheel or Confirm; Cancel or a tap outside closes
+it unchanged. Accent colours show a colour dot and fonts are shown in themselves. Only the start
+and end of day keep a time wheel. A "Your break times" card
 above them lists the times the interval and the day's hours produce, as you change them, and a row that
 depends on another says which setting to turn on. Sliders follow your finger smoothly and show
 the nearest step as a live number; on release the thumb glides to that step and the value is
-saved. Appearance also holds Interface size and Font (each option shown in its own typeface).
+saved. Appearance also holds Interface size and Font.
 Where a setting is off, the rows that depend on it are dimmed, marked disabled for screen
 readers and switched off, but still readable.
 

@@ -46,6 +46,7 @@ object SettingsSpec {
         Prefs.THEME to Choice(setOf("system", "light", "dark")),
         Prefs.ACCENT to Choice(setOf("violet", "teal", "amber", "coral")),
         Prefs.TIME_FORMAT to Choice(setOf("24", "12")),
+        Prefs.METER_STYLE to Choice(setOf("1", "2", "3", "4", "5", "6")),
         Prefs.SHOW_LINE to Bool
     )
 
@@ -80,6 +81,7 @@ object SettingsSpec {
         put(Prefs.THEME, Prefs.theme(c))
         put(Prefs.ACCENT, Prefs.accent(c))
         put(Prefs.TIME_FORMAT, if (Prefs.use24h(c)) "24" else "12")
+        put(Prefs.METER_STYLE, Prefs.meterStyle(c))
         put(Prefs.SHOW_LINE, Prefs.showLine(c))
     }
 

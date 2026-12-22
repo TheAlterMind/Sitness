@@ -32,6 +32,7 @@ export interface AppState {
   notificationsOff: boolean
   exactAlarmOff: boolean
   accent: string
+  meterStyle: string
   isDark: boolean
 }
 
@@ -145,6 +146,7 @@ export interface Settings {
   theme: string
   accent: string
   time_format: string
+  meter_style: string
   show_contextual_line: boolean
 }
 

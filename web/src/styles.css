@@ -180,7 +180,34 @@ html[data-prefers-color-scheme='dark'] .adm-switch .adm-switch-checkbox:before {
    so the text and the ring always keep the same proportions however far the window is scaled. */
 /* Breaks today: a needle meter under the ring. */
 /* Colours sampled from the approved concept (grey scale ≈ #5C5868); no panel, it sits on the page. */
-.break-meter { flex: none; width: min(72%, 259px, 20.2vh * 1190 / 750);  /* 72% of the first size, so the ring stays the main thing */ height: auto; margin: 0 0 40px;  /* clear of the buttons */ }
+/* --meter-w is the width of the Classic scale view; each design scales from it (BreakMeter sets width),
+   so the dial itself is the same size in every design and framed ones just add their frame. */
+.break-meter { --meter-w: min(72%, 259px, 20.2vh * 1190 / 750);  /* 72% of the first size, so the ring stays the main thing */
+  flex: none; max-width: 100%; height: auto; margin: 0 0 40px;  /* clear of the buttons */ }
+/* Timer ring designs 2–6 share the meter's greys. */
+.ring-scale { stroke: color-mix(in srgb, var(--text) 32%, var(--surface)); }
+.ring-label { fill: color-mix(in srgb, var(--text) 42%, var(--surface)); font-variant-numeric: tabular-nums; }
+.ring-label.lit { fill: var(--accent); }
+.ring-lit { stroke: var(--accent); }
+.ring-ribs { stroke: color-mix(in srgb, #000 45%, transparent); }
+.ring-hatch-bg { fill: color-mix(in srgb, var(--accent) 22%, var(--bg)); }
+.meter-gallery .break-meter { --meter-w: 84%; margin: 0; }
+.meter-frame { fill: none; stroke: color-mix(in srgb, var(--text) 26%, var(--surface)); }
+.meter-screw { fill: color-mix(in srgb, var(--text) 30%, var(--surface)); stroke: color-mix(in srgb, #000 45%, var(--surface)); }
+.meter-screw-slot { stroke: color-mix(in srgb, #000 45%, var(--surface)); stroke-linecap: round; }
+.meter-hatch-edge { stroke: var(--accent); }
+.meter-label.small { letter-spacing: 0.04em; }
+.meter-dot { fill: color-mix(in srgb, var(--text) 32%, var(--surface)); }
+.meter-plate-edge { stroke: color-mix(in srgb, var(--text) 26%, var(--surface)); }
+.meter-plate { stroke: var(--bg); }
+.meter-mount { fill: color-mix(in srgb, var(--text) 8%, var(--bg)); stroke: color-mix(in srgb, var(--text) 26%, var(--surface)); }
+.meter-needle.silver { stroke: color-mix(in srgb, var(--accent) 25%, var(--text)); }
+.meter-needle-fill { fill: var(--accent); stroke: none; }
+.meter-needle.silver .meter-needle-fill { fill: color-mix(in srgb, var(--accent) 25%, var(--text)); }
+.meter-hub-open { fill: var(--bg); stroke: var(--accent); }
+.meter-hub-collar { fill: color-mix(in srgb, var(--text) 22%, var(--surface)); }
+.meter-hub-well { fill: color-mix(in srgb, #000 55%, var(--bg)); }
+.meter-hub-silver { fill: color-mix(in srgb, var(--accent) 20%, var(--text)); }
 .meter-lit { stroke: var(--accent); }
 .meter-dim { stroke: color-mix(in srgb, var(--text) 32%, var(--surface)); }
 .meter-band { fill: var(--accent); }
@@ -360,8 +387,19 @@ html.lshort .help-item { break-inside: avoid; }
 
 /* ---------- settings ---------- */
 .schedule { display: flex; flex-direction: column; gap: 6px; }
-.font-sheet { padding: 8px 0 16px; max-height: 70vh; overflow-y: auto; }
-.font-sheet-title { padding: 8px 16px 4px; font-size: 17px; font-weight: 500; }
+/* Pick-one sheet (Songbook's pattern): tap a choice to save it; the current one is larger and brighter. */
+.option-sheet { border-top-left-radius: 16px; border-top-right-radius: 16px; background: var(--surface);
+  padding-bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+.option-sheet-head { display: flex; align-items: center; padding: 12px 8px 4px; }
+.option-sheet-cancel { width: 84px; min-height: 48px; border: 0; background: none; color: var(--dim); font: inherit; font-size: 16px; text-align: left; padding: 0 12px; }
+.option-sheet-title { flex: 1; text-align: center; font-size: 16px; color: var(--text); }
+.option-sheet-spacer { width: 84px; }
+.option-sheet-list { max-height: 65vh; overflow-y: auto; }
+.option-sheet-item { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; gap: 10px;
+  border: 0; background: none; font: inherit; font-size: 18px; color: var(--dim); padding: 0 16px; }
+.option-sheet-item.on { font-size: 20px; color: var(--text); }
+.option-sheet-item:active { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.option-sheet-swatch { width: 14px; height: 14px; border-radius: 7px; flex: none; }
 /* The settings groups are one card of collapsible sections. */
 .settings-groups { background: var(--surface); border-radius: 16px; overflow: hidden; flex: none; --adm-color-background: var(--surface); }
 .settings-groups .adm-list { --border-top: none; --border-bottom: none; }

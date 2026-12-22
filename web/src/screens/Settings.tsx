@@ -1,5 +1,7 @@
 import { Fragment, useRef, useState } from 'react'
-import { CheckList, Collapse, Dialog, List, Picker, Popup, Selector, Slider, Switch, Toast } from 'antd-mobile'
+import { Collapse, Dialog, List, Selector, Slider, Switch, Toast } from 'antd-mobile'
+import { OptionSheet, type SheetOption } from '../components/OptionSheet'
+import { ACCENTS } from '../theme'
 import { api } from '../bridge'
 import { friendlyError } from '../errors'
 import { useSwipe } from '../swipe'
@@ -102,9 +104,25 @@ export function SettingsScreen({ onChanged, onBack }: { onChanged: () => void; o
   const [timeEdit, setTimeEdit] = useState<{ key: SettingKey; title: string; value: number } | null>(null)
   const [uiScale, setUiScale] = useState(getUserScale)
   const [font, setFont] = useState(getUserFont)
-  const [fontOpen, setFontOpen] = useState(false)
+  // The open pick-one sheet, if any: tapping an option saves it straight away.
+  const [sheet, setSheet] = useState<{ title: string; options: SheetOption[]; value: string; pick: (v: string) => void } | null>(null)
   // Settings sits right of Home, so the way back is a swipe towards the right.
   const swipe = useSwipe({ onRight: onBack })
+  const groupsRef = useRef<HTMLDivElement>(null)
+  // Opening a section closes the one above it, which shrinks the page and used to leave you at the
+  // bottom of the new section. Keep its header at the top of the screen while the panels animate,
+  // so the section starts from its first setting.
+  const showGroupTop = (key: string | null | undefined) => {
+    const i = GROUPS.findIndex(g => g.title === key)
+    if (i < 0) return
+    const until = performance.now() + 800    // a little past the panels' spring animation
+    const follow = () => {
+      const header = groupsRef.current?.querySelectorAll<HTMLElement>('.adm-collapse-panel-header')[i]
+      header?.scrollIntoView({ block: 'start' })
+      if (performance.now() < until) requestAnimationFrame(follow)
+    }
+    requestAnimationFrame(follow)
+  }
   if (!s) return <div className="page" />
 
   const use24h = s.time_format === '24'
@@ -124,28 +142,28 @@ export function SettingsScreen({ onChanged, onBack }: { onChanged: () => void; o
     }
   }
 
-  const pickSelect = async (item: Extract<Item, { kind: 'select' }>) => {
-    const v = await Picker.prompt({
-      title: item.title,
-      mouseWheel: true,
-      columns: [item.options.map(o => ({ label: o.label, value: o.value }))],
-      defaultValue: [String(s[item.key])],
-    })
-    if (v && v[0] != null) save(item.key, v[0])
-  }
+  const pickSelect = (item: Extract<Item, { kind: 'select' }>) => setSheet({
+    title: item.title,
+    options: item.options.map(o => ({ label: o.label, value: o.value, swatch: item.key === 'accent' ? ACCENTS[o.value] : undefined })),
+    value: String(s[item.key]),
+    pick: v => save(item.key, v),
+  })
 
   // How large the interface is drawn. A preference of this screen only, so it lives on the page, not in the app.
-  const pickScale = async () => {
-    const v = await Picker.prompt({
-      title: 'Interface size',
-      mouseWheel: true,
-      columns: [SCALE_CHOICES.map(c => ({ label: c.label, value: c.value }))],
-      defaultValue: [uiScale],
-    })
-    if (v && v[0] != null) { setUserScale(Number(v[0])); setUiScale(Number(v[0])) }
-  }
+  const pickScale = () => setSheet({
+    title: 'Interface size',
+    options: SCALE_CHOICES.map(c => ({ label: c.label, value: String(c.value) })),
+    value: String(uiScale),
+    pick: v => { setUserScale(Number(v)); setUiScale(Number(v)) },
+  })
 
-  const chooseFont = (v: string) => { setUserFont(v); setFont(v); setFontOpen(false) }
+  // Each font is shown in itself.
+  const pickFont = () => setSheet({
+    title: 'Font',
+    options: FONT_CHOICES.map(c => ({ label: c.label, value: c.value, fontFamily: c.stack })),
+    value: font,
+    pick: v => { setUserFont(v); setFont(v) },
+  })
 
   const pickTime =(item: Extract<Item, { kind: 'time' }>) =>
     setTimeEdit({ key: item.key, title: item.title, value: s[item.key] as number })
@@ -240,7 +258,8 @@ export function SettingsScreen({ onChanged, onBack }: { onChanged: () => void; o
         <div className="schedule-times">{schedule}</div>
         <div className="dim small">The same every day. Pause and snooze never move them.</div>
       </section>
-      <Collapse accordion defaultActiveKey="Rhythm" className="settings-groups">
+      <div ref={groupsRef}>
+      <Collapse accordion defaultActiveKey="Rhythm" className="settings-groups" onChange={k => showGroupTop(k as string | null)}>
         {GROUPS.map(g => (
           <Collapse.Panel key={g.title} title={g.title}>
             <List>
@@ -250,14 +269,14 @@ export function SettingsScreen({ onChanged, onBack }: { onChanged: () => void; o
                   <List.Item
                     description="Makes everything larger or smaller. Automatic follows the size of the window, so a big screen gets a bigger interface."
                     extra={SCALE_CHOICES.find(c => c.value === uiScale)?.label ?? 'Automatic'}
-                    onClick={() => void pickScale()}
+                    onClick={pickScale}
                   >
                     Interface size
                   </List.Item>
                   <List.Item
                     description="The typeface used everywhere in the app. Fonts come from your device, so they may look slightly different on other phones."
                     extra={FONT_CHOICES.find(c => c.value === font)?.label ?? 'System default'}
-                    onClick={() => setFontOpen(true)}
+                    onClick={pickFont}
                   >
                     Font
                   </List.Item>
@@ -267,27 +286,21 @@ export function SettingsScreen({ onChanged, onBack }: { onChanged: () => void; o
           </Collapse.Panel>
         ))}
       </Collapse>
+      </div>
       <List header="About" mode="card">
         <List.Item description="Everything stays on this device. No accounts, no servers, no network permission.">
           Sitness 1.0
         </List.Item>
       </List>
 
-      <Popup visible={fontOpen} onMaskClick={() => setFontOpen(false)} bodyStyle={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}>
-        <div className="font-sheet">
-          <div className="font-sheet-title">Font</div>
-          <CheckList value={[font]} onChange={v => { if (v[0] != null) chooseFont(String(v[0])) }}>
-            {FONT_CHOICES.map(c => (
-              <CheckList.Item
-                key={c.value} value={c.value}
-                description={c.varies ? 'May look different on other phones' : undefined}
-              >
-                <span style={{ fontFamily: c.stack }}>{c.label}</span>
-              </CheckList.Item>
-            ))}
-          </CheckList>
-        </div>
-      </Popup>
+      <OptionSheet
+        visible={!!sheet}
+        title={sheet?.title ?? ''}
+        options={sheet?.options ?? []}
+        value={sheet?.value ?? ''}
+        onPick={v => sheet?.pick(v)}
+        onClose={() => setSheet(null)}
+      />
 
       {timeEdit && (
         <TimeWheelPopup

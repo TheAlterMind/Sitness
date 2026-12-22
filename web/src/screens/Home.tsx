@@ -113,13 +113,13 @@ export function Home({ state: s, refresh, onOpen }: Props) {
 
       <section className="ring-area">
         <div className="ring-box">
-          <Ring progress={ring} />
+          <Ring progress={ring} variant={Number(s.meterStyle) || 3} minutes={Math.round(s.intervalMs / 60_000)} />
           <div className="ring-center">
             <div className={timer.length > 6 ? 'timer long' : 'timer'}>{timer}</div>
             <div className="subtitle">{sub}</div>
           </div>
         </div>
-        <BreakMeter value={s.today.completed} goal={s.today.goal} />
+        <BreakMeter value={s.today.completed} goal={s.today.goal} variant={Number(s.meterStyle) || 3} />
       </section>
 
       <footer className="actions">

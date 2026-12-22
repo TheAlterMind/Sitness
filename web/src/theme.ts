@@ -53,7 +53,16 @@ export const ACCENT_TEXT_LIGHT: Record<string, string> = {
 }
 
 /** Puts the chosen accent and light/dark mode on the page and tells the app so the system bars follow. */
+let currentAccent = 'violet'
+/** The accent name last applied ("violet", "teal", "amber" or "coral"), e.g. to pick matching pictures. */
+export function getAccent(): string { return currentAccent }
+let currentDark = true
+/** Whether the dark theme was last applied, e.g. to pick pictures drawn for the light or dark ground. */
+export function getIsDark(): boolean { return currentDark }
+
 export function applyTheme(accent: string, isDark: boolean): void {
+  currentAccent = ACCENTS[accent] ? accent : 'violet'
+  currentDark = isDark
   const root = document.documentElement
   root.setAttribute('data-prefers-color-scheme', isDark ? 'dark' : 'light')
   const color = ACCENTS[accent] ?? ACCENTS.violet

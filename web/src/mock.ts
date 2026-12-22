@@ -47,7 +47,7 @@ const DEFAULTS: Settings = {
   keep_screen_awake: true, exercise_pool: EXERCISES.map(e => e.id),
   rotation: 'least', reset_rotation_daily: true,
   streak_grace: 1, difficulty: 'standard',
-  theme: 'system', accent: 'violet', time_format: '24', show_contextual_line: true,
+  theme: 'system', accent: 'violet', time_format: '24', meter_style: '3', show_contextual_line: true,
 }
 
 const dayKey = (d: Date) =>
@@ -174,7 +174,7 @@ function stateJson(): AppState {
     xp: profile.xp, level: levelJson(profile.xp),
     today: { completed: t.completed, goal: dailyGoal() },
     combo: profile.combo, streak: profile.streak, showLine: settings.show_contextual_line, pending: false,
-    notificationsOff: false, exactAlarmOff: false, accent: settings.accent, isDark: dark,
+    notificationsOff: false, exactAlarmOff: false, accent: settings.accent, meterStyle: settings.meter_style ?? '3', isDark: dark,
   }
 }
 
