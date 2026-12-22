@@ -9,7 +9,7 @@ export interface Level {
   toNext: number
 }
 
-export type Flow = 'idle' | 'break' | 'water' | 'reward'
+export type Flow = 'idle' | 'break' | 'reward'
 
 export interface AppState {
   now: number
@@ -24,7 +24,7 @@ export interface AppState {
   use24h: boolean
   xp: number
   level: Level
-  today: { completed: number; goal: number; water: number; waterGoal: number }
+  today: { completed: number; goal: number }
   combo: number
   streak: number
   showLine: boolean
@@ -47,16 +47,14 @@ export interface ExerciseInfo {
 }
 
 export interface BreakInfo {
-  stage: '' | 'break' | 'water' | 'reward'
+  stage: '' | 'break' | 'reward'
+  /** The break length, and how much of it has gone: the circle fills over this */
   totalMs: number
   elapsedMs: number
+  /** False until "Let's go!" is tapped; the circle only fills once it is true */
   running: boolean
   exerciseId: string
   exercises: ExerciseInfo[]
-  elapsedSeconds: number
-  defaultGlasses: number
-  waterToday: number
-  waterGoal: number
 }
 
 export interface Reward {
@@ -68,7 +66,6 @@ export interface Reward {
   badges: BadgeUnlock[]
   elapsed: number
   exerciseId: string
-  glasses: number
   level: Level
 }
 
@@ -114,7 +111,6 @@ export interface Stats {
   streak: number
   bestStreak: number
   bestCombo: number
-  glasses: number
   activeDays: number
   badgeCount: number
   rate30: number | null
@@ -140,16 +136,12 @@ export interface Settings {
   nudge_max: number
   snooze_minutes: number
   snooze_max: number
-  auto_start_timer: boolean
   keep_screen_awake: boolean
   exercise_pool: string[]
   rotation: string
   reset_rotation_daily: boolean
-  track_water: boolean
-  default_glasses: number
   streak_grace: number
   difficulty: string
-  full_duration_bonus: boolean
   theme: string
   accent: string
   time_format: string

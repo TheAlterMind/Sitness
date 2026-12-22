@@ -30,20 +30,14 @@ object Prefs {
     const val SNOOZE_MAX = "snooze_max"
 
     // Break
-    const val AUTO_START = "auto_start_timer"
     const val KEEP_AWAKE = "keep_screen_awake"
     const val POOL = "exercise_pool"
     const val ROTATION = "rotation"
     const val RESET_DAILY = "reset_rotation_daily"
 
-    // Water
-    const val TRACK_WATER = "track_water"
-    const val DEFAULT_GLASSES = "default_glasses"
-
-    // Goals (the daily break and water goals come from the schedule, see dailyGoal)
+    // Goals (the daily goal comes from the schedule, see dailyGoal)
     const val GRACE = "streak_grace"
     const val DIFFICULTY = "difficulty"
-    const val FULL_BONUS = "full_duration_bonus"
 
     // Appearance
     const val THEME = "theme"
@@ -92,7 +86,6 @@ object Prefs {
     fun snooze(c: Context) = sp(c).getInt(SNOOZE, 10).coerceIn(SNOOZE_RANGE)
     fun snoozeMax(c: Context) = sp(c).getInt(SNOOZE_MAX, 3)
 
-    fun autoStart(c: Context) = sp(c).getBoolean(AUTO_START, true)
     fun keepAwake(c: Context) = sp(c).getBoolean(KEEP_AWAKE, true)
 
     fun pool(c: Context): Set<String> {
@@ -104,15 +97,10 @@ object Prefs {
     fun rotation(c: Context): String = sp(c).getString(ROTATION, "least") ?: "least"
     fun resetDaily(c: Context) = sp(c).getBoolean(RESET_DAILY, true)
 
-    fun trackWater(c: Context) = sp(c).getBoolean(TRACK_WATER, true)
-    fun defaultGlasses(c: Context) = sp(c).getInt(DEFAULT_GLASSES, 1)
-    /** Both daily goals follow the schedule: one break, and one glass, per break time in the day. */
-    fun waterGoal(c: Context) = if (trackWater(c)) dailyGoal(c) else 0
-
+    /** The daily goal follows the schedule: one break (and so one glass of water) per break time in the day. */
     fun dailyGoal(c: Context) = ScheduleMath.slotsPerDay(AlarmScheduler.rules(c)).coerceAtLeast(1)
     fun grace(c: Context) = sp(c).getInt(GRACE, 1)
     fun difficulty(c: Context): String = sp(c).getString(DIFFICULTY, "standard") ?: "standard"
-    fun fullBonus(c: Context) = sp(c).getBoolean(FULL_BONUS, true)
 
     fun theme(c: Context): String = sp(c).getString(THEME, "system") ?: "system"
     fun accent(c: Context): String = sp(c).getString(ACCENT, "violet") ?: "violet"

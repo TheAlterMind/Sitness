@@ -25,15 +25,12 @@ export function Reward({ refresh }: { refresh: () => void }) {
   const { level } = reward
   const levelledUp = level.level > reward.levelBefore
   const milestone = reward.lines.find(l => l.startsWith('Streak milestone'))
-  const head = reward.xp === 0 ? 'Too quick to count'
-    : milestone ? milestone.split('|')[0].replace('Streak milestone · ', '').replace(' days', '-day streak')
+  const head = milestone ? milestone.split('|')[0].replace('Streak milestone · ', '').replace(' days', '-day streak')
     : levelledUp ? `Level ${level.level} · ${level.title}`
     : reward.goalHit ? 'Daily goal reached' : 'Break done'
 
-  const minutes = Math.max(1, Math.round(reward.elapsed / 60))
   const exName = stats?.exercises.find(e => e.id === reward.exerciseId)?.name ?? ''
-  const sub = [`${minutes} min`, exName, reward.glasses > 0 ? `${reward.glasses} glass${reward.glasses > 1 ? 'es' : ''}` : '']
-    .filter(Boolean).join(' · ')
+  const sub = [exName, 'a glass of water'].filter(Boolean).join(' · ')
 
   const close = () => {
     try { api.closeReward() } catch (e) { Toast.show({ content: friendlyError(e, 'close this screen') }) }

@@ -3,10 +3,18 @@ import { Button, Dialog, Swiper, Toast } from 'antd-mobile'
 import type { SwiperRef } from 'antd-mobile'
 import { api } from '../bridge'
 import { friendlyError } from '../errors'
-import { CloseIcon, PauseIcon, PlayIcon } from '../components/Icons'
+import { CloseIcon, ExerciseIcon } from '../components/Icons'
 import { Vessel } from '../components/Vessel'
 import { clock } from '../format'
 import { usePoll } from '../hooks'
+import squats from '../assets/exercises/squats.jpg'
+import steps from '../assets/exercises/steps.jpg'
+import wallsit from '../assets/exercises/wallsit.jpg'
+import floor from '../assets/exercises/floor.jpg'
+import kickbacks from '../assets/exercises/kickbacks.jpg'
+import fascia from '../assets/exercises/fascia.jpg'
+
+const PICTURES: Record<string, string> = { squats, steps, wallsit, floor, kickbacks, fascia }
 
 /** Asks to skip. Exposed so the Back button can use the same confirmation. */
 export function confirmSkip(done: () => void) {
@@ -27,6 +35,13 @@ export function Break({ refresh }: { refresh: () => void }) {
   const swiper = useRef<SwiperRef>(null)
   const handedOff = useRef(false)
 
+  // "Let's go!": the user has chosen and is getting up. The cards give way to the timer.
+  const go = () => {
+    try { api.goBreak() } catch (e) { Toast.show({ content: friendlyError(e, 'start the break') }) }
+    pull()
+  }
+
+  // The break counts (it includes a glass of water) and the reward appears.
   const finish = () => {
     if (handedOff.current) return
     handedOff.current = true
@@ -34,73 +49,80 @@ export function Break({ refresh }: { refresh: () => void }) {
     refresh()
   }
 
-  // The timer is a native clock; when it runs out the page just moves on.
+  // When the circle is full the break is over: it counts by itself and the reward appears.
   useEffect(() => {
-    if (info && info.stage === 'break' && info.elapsedMs >= info.totalMs) finish()
+    if (info && info.stage === 'break' && info.running && info.elapsedMs >= info.totalMs) finish()
   })
 
   if (!info || info.stage !== 'break') return <div className="page" />
 
   const exerciseIndex = Math.max(0, info.exercises.findIndex(e => e.id === info.exerciseId))
+  const chosen = info.exercises[exerciseIndex]
 
   return (
     <div className="page break">
       <header className="break-head">
-        <button className="icon-tile" aria-label={info.running ? 'Pause the timer' : 'Resume the timer'}
-          onClick={() => { try { api.togglePause() } catch { /* ignore */ } pull() }}>
-          {info.running ? <PauseIcon /> : <PlayIcon />}
-        </button>
-        <div className="phase">{info.running ? `Move for ${Math.round(info.totalMs / 60000)} min` : 'Paused'}</div>
         <button className="icon-tile" aria-label="Skip this break" onClick={() => confirmSkip(refresh)}>
           <CloseIcon />
         </button>
       </header>
 
-      <section className="vessel-area">
-        <div className="vessel-box">
-          <Vessel progress={info.elapsedMs / info.totalMs} />
-          <div className="vessel-time">{clock(info.totalMs - info.elapsedMs)}</div>
-        </div>
-      </section>
+      {info.running ? (
+        <section className="break-hero running">
+          <div className="vessel-box">
+            <Vessel progress={info.elapsedMs / info.totalMs} />
+            <div className="vessel-time">{clock(info.totalMs - info.elapsedMs)}</div>
+          </div>
+          {chosen && <div className="ex-name center">{chosen.name}</div>}
+          <p className="dim center go-note">Put the phone down. Your break counts by itself, and the glass of water is part of it.</p>
+        </section>
+      ) : (
+        <>
+          <section className="carousel">
+            <Swiper
+              ref={swiper}
+              defaultIndex={exerciseIndex}
+              indicator={() => null}
+              slideSize={88}
+              trackOffset={6}
+              stuckAtBoundary={false}
+              onIndexChange={i => { try { api.setExercise(info.exercises[i].id) } catch { /* ignore */ } }}
+            >
+              {info.exercises.map(ex => (
+                <Swiper.Item key={ex.id}>
+                  <article className="card exercise">
+                    {PICTURES[ex.id]
+                      ? <img className="ex-picture" src={PICTURES[ex.id]} alt="" draggable={false} />
+                      : <span className="ex-icon"><ExerciseIcon id={ex.id} size={40} /></span>}
+                    <div className="ex-body">
+                      <div className="ex-meta">
+                        <span className="category">{ex.category.toUpperCase()}</span>
+                        <span className="dim ex-count">
+                          {ex.manualOnly ? 'swipe only'
+                            : ex.today > 0 ? `${ex.today} today · ${ex.total} all time` : `${ex.total} all time`}
+                        </span>
+                      </div>
+                      <div className="ex-name">{ex.name}</div>
+                      <div className="dim ex-text">{ex.instruction}</div>
+                      {!ex.inPool && <div className="dim ex-count">not in your rotation</div>}
+                    </div>
+                  </article>
+                </Swiper.Item>
+              ))}
+            </Swiper>
+            <div className="dots">
+              {info.exercises.map((ex, i) => (
+                <span key={ex.id} className={'dot' + (i === exerciseIndex ? ' on' : '')} />
+              ))}
+            </div>
+            <div className="dim center hint">swipe to choose an exercise</div>
+          </section>
 
-      <section className="carousel">
-        <Swiper
-          ref={swiper}
-          defaultIndex={exerciseIndex}
-          indicator={() => null}
-          slideSize={84}
-          trackOffset={8}
-          stuckAtBoundary={false}
-          onIndexChange={i => { try { api.setExercise(info.exercises[i].id) } catch { /* ignore */ } }}
-        >
-          {info.exercises.map(ex => (
-            <Swiper.Item key={ex.id}>
-              <article className="card exercise">
-                <div className="row">
-                  <span className="category">{ex.category.toUpperCase()}</span>
-                  <span className="dim small">
-                    {ex.manualOnly ? 'swipe only'
-                      : ex.today > 0 ? `${ex.today} today · ${ex.total} all time` : `${ex.total} all time`}
-                  </span>
-                </div>
-                <div className="ex-name">{ex.name}</div>
-                <div className="dim ex-text">{ex.instruction}</div>
-                {!ex.inPool && <div className="dim small">not in your rotation</div>}
-              </article>
-            </Swiper.Item>
-          ))}
-        </Swiper>
-        <div className="dots">
-          {info.exercises.map((ex, i) => (
-            <span key={ex.id} className={'dot' + (i === exerciseIndex ? ' on' : '')} />
-          ))}
-        </div>
-        <div className="dim small center">swipe to choose a different one</div>
-      </section>
-
-      <footer className="actions single">
-        <Button color="primary" size="large" block onClick={finish}>Done</Button>
-      </footer>
+          <footer className="actions single">
+            <Button color="primary" size="large" block onClick={go}>Let&apos;s go!</Button>
+          </footer>
+        </>
+      )}
     </div>
   )
 }

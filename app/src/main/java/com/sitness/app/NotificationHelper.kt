@@ -98,10 +98,11 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val text = "Stand up for ${Prefs.breakMinutes(c)} min. One exercise, then some water."
+        val exercise = Exercises.byId(BreakSession.suggestion(c))?.name
+        val text = (if (exercise != null) "Try: $exercise. " else "") + "Then drink a glass of water."
         val b = NotificationCompat.Builder(c, id)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(if (isNudge) "Still sitting?" else "Time to move")
+            .setContentTitle(if (isNudge) "Still sitting? Time to get up" else "Time to get up")
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

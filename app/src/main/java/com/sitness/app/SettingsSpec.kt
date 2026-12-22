@@ -35,18 +35,13 @@ object SettingsSpec {
         Prefs.SNOOZE to Num(Prefs.SNOOZE_RANGE.first, Prefs.SNOOZE_RANGE.last),
         Prefs.SNOOZE_MAX to Num(0, 10),
 
-        Prefs.AUTO_START to Bool,
         Prefs.KEEP_AWAKE to Bool,
         Prefs.POOL to Multi(Exercises.IDS.toSet()),
         Prefs.ROTATION to Choice(setOf("least", "random")),
         Prefs.RESET_DAILY to Bool,
 
-        Prefs.TRACK_WATER to Bool,
-        Prefs.DEFAULT_GLASSES to Num(0, 4),
-
         Prefs.GRACE to Num(0, 3),
         Prefs.DIFFICULTY to Choice(setOf("casual", "standard", "hardcore")),
-        Prefs.FULL_BONUS to Bool,
 
         Prefs.THEME to Choice(setOf("system", "light", "dark")),
         Prefs.ACCENT to Choice(setOf("violet", "teal", "amber", "coral")),
@@ -73,19 +68,14 @@ object SettingsSpec {
         put(Prefs.SNOOZE, Prefs.snooze(c))
         put(Prefs.SNOOZE_MAX, Prefs.snoozeMax(c))
 
-        put(Prefs.AUTO_START, Prefs.autoStart(c))
         put(Prefs.KEEP_AWAKE, Prefs.keepAwake(c))
         val pool = Prefs.pool(c)
         put(Prefs.POOL, JSONArray(Exercises.IDS.filter { pool.contains(it) }))
         put(Prefs.ROTATION, Prefs.rotation(c))
         put(Prefs.RESET_DAILY, Prefs.resetDaily(c))
 
-        put(Prefs.TRACK_WATER, Prefs.trackWater(c))
-        put(Prefs.DEFAULT_GLASSES, Prefs.defaultGlasses(c))
-
         put(Prefs.GRACE, Prefs.grace(c))
         put(Prefs.DIFFICULTY, Prefs.difficulty(c))
-        put(Prefs.FULL_BONUS, Prefs.fullBonus(c))
 
         put(Prefs.THEME, Prefs.theme(c))
         put(Prefs.ACCENT, Prefs.accent(c))

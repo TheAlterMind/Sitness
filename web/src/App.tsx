@@ -7,7 +7,6 @@ import { Home } from './screens/Home'
 import { Reward } from './screens/Reward'
 import { SettingsScreen } from './screens/Settings'
 import { Stats } from './screens/Stats'
-import { Water } from './screens/Water'
 
 type Tab = 'home' | 'stats' | 'settings'
 /** Where each screen "sits": Stats to the left of Home, Settings to the right (the header icons show the same order). */
@@ -75,7 +74,6 @@ export function App() {
   if (!state) return <div className="app"><div className="page" /></div>
 
   if (flow === 'break') return <div className="app"><Break refresh={refresh} /></div>
-  if (flow === 'water') return <div className="app"><Water refresh={refresh} /></div>
   if (flow === 'reward') return <div className="app"><Reward refresh={refresh} /></div>
 
   const screen = (t: Tab) => {

@@ -1,9 +1,15 @@
 package com.sitness.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GamificationTest {
+
+    @Test fun aBreakIsWorthTwentyBeforeMultipliers() {
+        // 10 for the break, 5 for the exercise, 5 for the glass of water every break now includes.
+        assertEquals(20, Scoring.BASE_XP)
+    }
 
     @Test fun levelThresholdsMatchTheReadme() {
         assertEquals(listOf(0, 100, 300, 600, 1000, 1500), (1..6).map { Gamification.xpForLevel(it) })
@@ -49,8 +55,9 @@ class GamificationTest {
     }
 
     @Test fun everyBadgeHasAUniqueId() {
-        assertEquals(9, Gamification.CATALOG.size)
-        assertEquals(9, Gamification.CATALOG.map { it.id }.toSet().size)
+        assertEquals(8, Gamification.CATALOG.size)
+        assertEquals(8, Gamification.CATALOG.map { it.id }.toSet().size)
+        assertTrue("water badge retired", Gamification.CATALOG.none { it.id == "water" })
     }
 
     @Test fun badgeLaddersClimb() {

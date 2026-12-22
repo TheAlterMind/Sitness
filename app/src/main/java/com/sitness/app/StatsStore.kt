@@ -79,7 +79,6 @@ object StatsStore {
     fun xp(c: Context) = profile(c).optInt("xp", 0)
     fun totalBreaks(c: Context) = profile(c).optInt("totalBreaks", 0)
     fun totalSeconds(c: Context) = profile(c).optInt("totalSeconds", 0)
-    fun totalWater(c: Context) = profile(c).optInt("totalWater", 0)
     fun streak(c: Context) = profile(c).optInt("streak", 0)
     fun longestStreak(c: Context) = profile(c).optInt("longestStreak", 0)
     fun combo(c: Context) = profile(c).optInt("combo", 0)
@@ -114,7 +113,6 @@ object StatsStore {
     // --- badges ---
     // "badges" holds the old one-off unlock dates and is only read by the migration below.
 
-    fun waterDays(c: Context) = profile(c).optInt("waterDays", 0)
     fun perfectDays(c: Context) = profile(c).optInt("perfectDays", 0)
 
     /** Tier reached per badge: {"ten": {"t": 2, "at": <ms of the latest tier>}}. */
@@ -142,27 +140,22 @@ object StatsStore {
     }
 
     /**
-     * Once, when tiered badges first run: counts past water and perfect days from the history
+     * Once, when tiered badges first run: counts past perfect days from the history
      * (against today's goals; the history does not keep old ones), then grants every tier already
      * passed without a splash or XP, so an update does not bring a pile of celebrations.
      * Dates from the old one-off badges are kept where the badge still exists.
      */
     fun ensureBadgeTiers(c: Context) {
         if (root(c).has("tiers")) return
-        val waterGoal = Prefs.waterGoal(c)
         val dayGoal = Prefs.dailyGoal(c)
-        var water = 0
         var perfect = 0
         val d = days(c)
         val it = d.keys()
         while (it.hasNext()) {
             val o = d.getJSONObject(it.next())
-            if (waterGoal > 0 && o.optInt("water") >= waterGoal) { water++; o.put("waterHit", true) }
             if (o.optInt("completed") >= dayGoal && o.optInt("skipped") == 0 && o.optInt("missed") == 0) { perfect++; o.put("perfectHit", true) }
         }
-        val p = profile(c)
-        p.put("waterDays", water)
-        p.put("perfectDays", perfect)
+        profile(c).put("perfectDays", perfect)
 
         val old = root(c).getJSONObject("badges")
         tiers(c)
@@ -191,18 +184,16 @@ object StatsStore {
     }
 
     /** Registers a finished break. Scoring itself lives in Scoring.kt. */
-    fun recordCompleted(c: Context, seconds: Int, exerciseId: String, glasses: Int, earnedXp: Int) {
+    fun recordCompleted(c: Context, seconds: Int, exerciseId: String, earnedXp: Int) {
         val d = dayObj(c, todayKey())
         val p = profile(c)
 
         bump(d, "completed", 1)
         bump(d, "seconds", seconds)
-        bump(d, "water", glasses)
         bump(d, "xp", earnedXp)
 
         p.put("totalBreaks", p.optInt("totalBreaks", 0) + 1)
         p.put("totalSeconds", p.optInt("totalSeconds", 0) + seconds)
-        p.put("totalWater", p.optInt("totalWater", 0) + glasses)
         p.put("xp", p.optInt("xp", 0) + earnedXp)
         p.put("lastActiveDate", todayKey())
 

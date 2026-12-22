@@ -5,8 +5,7 @@ import { api } from '../bridge'
 import { friendlyError } from '../errors'
 import { useSwipe } from '../swipe'
 import { HelpSheet } from '../components/HelpSheet'
-import { ClockIcon, CupIcon } from '../components/Icons'
-import { ChipCounter } from '../components/ChipCounter'
+import { BreakMeter } from '../components/BreakMeter'
 import { Ring } from '../components/Ring'
 import { clock, minuteOfDay, subtitle } from '../format'
 import type { AppState } from '../types'
@@ -113,10 +112,6 @@ export function Home({ state: s, refresh, onOpen }: Props) {
       </div>
 
       <section className="ring-area">
-        <div className="counters">
-          <ChipCounter icon={<ClockIcon size={20} />} label="Breaks today" value={s.today.completed} goal={s.today.goal} />
-          <ChipCounter icon={<CupIcon size={20} />} label="Water today" value={s.today.water} goal={s.today.waterGoal} />
-        </div>
         <div className="ring-box">
           <Ring progress={ring} />
           <div className="ring-center">
@@ -124,6 +119,7 @@ export function Home({ state: s, refresh, onOpen }: Props) {
             <div className="subtitle">{sub}</div>
           </div>
         </div>
+        <BreakMeter value={s.today.completed} goal={s.today.goal} />
       </section>
 
       <footer className="actions">

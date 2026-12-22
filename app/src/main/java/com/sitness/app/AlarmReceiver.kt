@@ -23,6 +23,7 @@ class AlarmReceiver : BroadcastReceiver() {
             StatsStore.recordMissed(c, Prefs.sp(c).getString(Prefs.PENDING_DAY, null))
         }
         AlarmScheduler.cancelSnooze(c)
+        BreakSession.forgetSuggestion(c)      // a new slot gets a fresh suggestion
 
         Prefs.setLong(c, Prefs.PENDING_SINCE, System.currentTimeMillis())
         Prefs.setString(c, Prefs.PENDING_DAY, StatsStore.todayKey())
@@ -44,7 +45,7 @@ class AlarmReceiver : BroadcastReceiver() {
     /**
      * Tells the user a break is due. If they have the app open in front of them, the break simply
      * starts (the page notices on its next refresh). Otherwise they get a notification to tap.
-     * A reward or water step still on screen is never replaced: that falls back to the notification.
+     * A reward still on screen is never replaced: that falls back to the notification.
      */
     private fun alert(c: Context) {
         if (MainActivity.isInForeground && BreakSession.stage(c).isEmpty()) {

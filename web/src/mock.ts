@@ -19,7 +19,6 @@ const BADGES: { id: string; name: string; targets: number[]; achieved: (n: numbe
   { id: 'ten', name: 'Getting Loose', targets: [10, 20, 50, 100, 500, 1000], achieved: n => `${n} breaks finished`, next: n => `${n} breaks`, metric: () => profile.totalBreaks },
   { id: 'combo5', name: 'On a Roll', targets: [5, 10, 20, 50], achieved: n => `${n} breaks back to back`, next: n => `${n} back to back`, metric: () => profile.bestCombo },
   { id: 'streak3', name: 'On Track', targets: [3, 7, 14, 30, 100], achieved: n => `Goal hit ${n} days running`, next: n => `${n} days running`, metric: () => profile.longestStreak },
-  { id: 'water', name: 'Well Watered', targets: [1, 5, 10, 30, 100], achieved: n => (n === 1 ? 'Water goal hit' : `Water goal hit on ${n} days`), next: n => (n === 1 ? "1 day at your water goal" : `${n} days at your water goal`), metric: () => profile.waterDays },
   { id: 'perfect', name: 'Clean Sheet', targets: [1, 5, 10, 30, 100], achieved: n => (n === 1 ? 'A day with every break taken' : `${n} days with every break taken`), next: n => (n === 1 ? "1 perfect day" : `${n} perfect days`), metric: () => profile.perfectDays },
   { id: 'hour', name: 'In Motion', targets: [60, 300, 600, 1500, 3000], achieved: n => `${n} minutes of breaks`, next: n => `${n} minutes`, metric: () => Math.floor(profile.totalSeconds / 60) },
   { id: 'rounded', name: 'Well Rounded', targets: [6], achieved: () => 'Tried all 6 exercises', next: () => 'Try all 6 exercises', metric: () => Object.values(exTotal).filter(v => v > 0).length },
@@ -45,10 +44,9 @@ const DEFAULTS: Settings = {
   active_days: ['2', '3', '4', '5', '6'],
   sound_enabled: true, sound_kind: 'notification', vibrate_enabled: true, vibrate_pattern: 'short',
   fullscreen_enabled: false, nudge_enabled: true, nudge_after: 5, nudge_max: 2, snooze_minutes: 10, snooze_max: 3,
-  auto_start_timer: true, keep_screen_awake: true, exercise_pool: EXERCISES.map(e => e.id),
+  keep_screen_awake: true, exercise_pool: EXERCISES.map(e => e.id),
   rotation: 'least', reset_rotation_daily: true,
-  track_water: true, default_glasses: 1,
-  streak_grace: 1, difficulty: 'standard', full_duration_bonus: true,
+  streak_grace: 1, difficulty: 'standard',
   theme: 'system', accent: 'violet', time_format: '24', show_contextual_line: true,
 }
 
@@ -72,12 +70,12 @@ function levelJson(xp: number): Level {
 // ---- in-memory data ----
 let settings: Settings = { ...DEFAULTS }
 // 19 breaks, so the next one in the preview reaches Getting Loose II and shows the splash.
-const profile = { xp: 180, totalBreaks: 19, totalSeconds: 5400, totalWater: 15, streak: 3, longestStreak: 5, combo: 2, bestCombo: 6, waterDays: 2, perfectDays: 0 }
+const profile = { xp: 180, totalBreaks: 19, totalSeconds: 5400, streak: 3, longestStreak: 5, combo: 2, bestCombo: 6, perfectDays: 0 }
 const exTotal: Record<string, number> = { squats: 5, steps: 4, wallsit: 3, floor: 1, kickbacks: 3, fascia: 2 }
 const exDaily: Record<string, number> = { squats: 1, steps: 1 }
 // Preview only: ?demo=tiers fills the counts so every tier frame (II to VI) shows on Stats.
 if (new URLSearchParams(location.search).get('demo') === 'tiers') {
-  Object.assign(profile, { totalBreaks: 1000, bestCombo: 20, longestStreak: 30, waterDays: 5, perfectDays: 100, totalSeconds: 1500 * 60 })
+  Object.assign(profile, { totalBreaks: 1000, bestCombo: 20, longestStreak: 30, perfectDays: 100, totalSeconds: 1500 * 60 })
   exTotal.floor = 100
 }
 /** Tier reached per badge, and when. Starts with what the profile above has already passed. */
@@ -86,11 +84,11 @@ for (const b of BADGES) {
   const t = tierFor(b.metric(), b.targets)
   if (t) tiers[b.id] = { t, at: Date.now() - 3 * 864e5 }
 }
-const days: Record<string, { scheduled: number; completed: number; water: number; goalMet: boolean; waterHit?: boolean }> = {}
+const days: Record<string, { scheduled: number; completed: number; goalMet: boolean }> = {}
 for (let i = 6; i >= 0; i--) {
   const d = new Date(); d.setDate(d.getDate() - i)
   const done = i === 0 ? 2 : [5, 8, 6, 7, 3, 8][i - 1] ?? 4
-  days[dayKey(d)] = { scheduled: done + 1, completed: done, water: done, goalMet: done >= 8 }
+  days[dayKey(d)] = { scheduled: done + 1, completed: done, goalMet: done >= 8 }
 }
 const today = () => days[dayKey(new Date())]
 
@@ -112,18 +110,17 @@ function nextSlot(): number {
 }
 
 interface Session {
-  stage: 'break' | 'water' | 'reward'
+  stage: 'break' | 'reward'
   exerciseId: string
+  /** The break length, and when "Let's go!" was tapped (0 = not yet; the circle only fills after that). */
   totalMs: number
-  banked: number
-  runStart: number // 0 = paused
+  startedAt: number
   seconds: number
-  full: boolean
   reward: Reward | null
 }
 let session: Session | null = null
 
-const elapsedMs = (s: Session) => Math.min(s.totalMs, s.banked + (s.runStart ? Date.now() - s.runStart : 0))
+const elapsedMs = (s: Session) => (s.startedAt ? Math.max(0, Math.min(s.totalMs, Date.now() - s.startedAt)) : 0)
 const inPool = (id: string) => settings.exercise_pool.includes(id)
 
 function exercisesJson(): ExerciseInfo[] {
@@ -144,8 +141,8 @@ function suggest(): string {
 function openBreak() {
   if (session) return
   session = {
-    stage: 'break', exerciseId: suggest(), totalMs: settings.break_minutes * 60_000, banked: 0,
-    runStart: settings.auto_start_timer ? Date.now() : 0, seconds: 0, full: false, reward: null,
+    stage: 'break', exerciseId: suggest(), totalMs: settings.break_minutes * 60_000, startedAt: 0,
+    seconds: 0, reward: null,
   }
 }
 
@@ -162,9 +159,8 @@ function tick() {
   if (!armedDue) armedDue = nextSlot()
 }
 
-/** Same rule as the native side: one break, and one glass, per break time in the day. */
+/** Same rule as the native side: one break (and so one glass of water) per break time in the day. */
 const dailyGoal = () => Math.max(1, daySlots(settings.day_start, settings.day_end, settings.interval_minutes).length)
-const waterGoal = () => (settings.track_water ? dailyGoal() : 0)
 
 function stateJson(): AppState {
   tick()
@@ -176,7 +172,7 @@ function stateJson(): AppState {
     inWindow: true, nextDue: settings.enabled ? Math.max(armedDue, pausedUntil) : 0,
     intervalMs: settings.interval_minutes * 60_000, windowStart: settings.day_start, use24h: settings.time_format === '24',
     xp: profile.xp, level: levelJson(profile.xp),
-    today: { completed: t.completed, goal: dailyGoal(), water: t.water, waterGoal: waterGoal() },
+    today: { completed: t.completed, goal: dailyGoal() },
     combo: profile.combo, streak: profile.streak, showLine: settings.show_contextual_line, pending: false,
     notificationsOff: false, exactAlarmOff: false, accent: settings.accent, isDark: dark,
   }
@@ -184,14 +180,10 @@ function stateJson(): AppState {
 
 function breakJson(): BreakInfo {
   if (!session) return { stage: '' } as BreakInfo
-  return {
-    stage: session.stage, totalMs: session.totalMs, elapsedMs: elapsedMs(session), running: session.runStart !== 0,
-    exerciseId: session.exerciseId, exercises: exercisesJson(), elapsedSeconds: session.seconds,
-    defaultGlasses: settings.default_glasses, waterToday: today().water, waterGoal: waterGoal(),
-  }
+  return { stage: session.stage, totalMs: session.totalMs, elapsedMs: elapsedMs(session), running: session.startedAt !== 0, exerciseId: session.exerciseId, exercises: exercisesJson() }
 }
 
-function commit(glasses: number): Reward {
+function commit(): Reward {
   const s = session!
   const levelBefore = levelFor(profile.xp)
   const lines: string[] = []
@@ -199,15 +191,10 @@ function commit(glasses: number): Reward {
   let goalHit = false
   const badges: BadgeUnlock[] = []
 
-  if (s.seconds < 30) {
-    profile.combo = 0
-    lines.push('Too quick to count|+0')
-  } else {
-    let base = 10
-    lines.push('Break completed|+10')
-    if (s.full && settings.full_duration_bonus) { base += 5; lines.push('Full duration|+5') }
-    base += 5; lines.push('Exercised|+5')
-    if (glasses > 0) { base += 4 * glasses; lines.push(`Water · ${glasses} glass${glasses > 1 ? 'es' : ''}|+${4 * glasses}`) }
+  {
+    // Every finished break counts, however quick, and includes a glass of water.
+    const base = 10 + 5 + 5
+    lines.push('Break completed|+10', 'Exercised|+5', 'Glass of water|+5')
     const combo = profile.combo + 1
     const cm = Math.min(2, 1 + 0.1 * Math.max(0, combo - 1))
     const dm = settings.difficulty === 'casual' ? 0.8 : settings.difficulty === 'hardcore' ? 1.3 : 1
@@ -216,8 +203,8 @@ function commit(glasses: number): Reward {
     if (dm !== 1) lines.push(`Difficulty|x${dm}`)
 
     const t = today()
-    t.completed++; t.water += glasses
-    profile.xp += earned; profile.totalBreaks++; profile.totalSeconds += s.seconds; profile.totalWater += glasses
+    t.completed++
+    profile.xp += earned; profile.totalBreaks++; profile.totalSeconds += s.seconds
     profile.combo = combo; profile.bestCombo = Math.max(profile.bestCombo, combo)
     exTotal[s.exerciseId] = (exTotal[s.exerciseId] ?? 0) + 1
     exDaily[s.exerciseId] = (exDaily[s.exerciseId] ?? 0) + 1
@@ -233,7 +220,6 @@ function commit(glasses: number): Reward {
       if (streakXp > 0) lines.push(`Streak · ${streak} day${streak > 1 ? 's' : ''}|+${streakXp}`)
       if (milestoneXp > 0) lines.push(`Streak milestone · ${streak} days|+${milestoneXp}`)
     }
-    if (t.water >= waterGoal() && waterGoal() > 0 && !t.waterHit) { t.waterHit = true; profile.waterDays++ }
     for (const b of BADGES) {
       const have = tiers[b.id]?.t ?? 0
       const reach = tierFor(b.metric(), b.targets)
@@ -250,7 +236,7 @@ function commit(glasses: number): Reward {
   }
 
   const reward: Reward = {
-    xp: earned, lines, levelBefore, goalHit, badges, elapsed: s.seconds, exerciseId: s.exerciseId, glasses,
+    xp: earned, lines, levelBefore, goalHit, badges, elapsed: s.seconds, exerciseId: s.exerciseId,
     level: levelJson(profile.xp),
   }
   s.stage = 'reward'; s.reward = reward
@@ -280,7 +266,7 @@ function statsJson(): Stats {
   return {
     xp: profile.xp, level: levelJson(profile.xp), totalBreaks: profile.totalBreaks,
     minutes: Math.floor(profile.totalSeconds / 60), streak: profile.streak, bestStreak: profile.longestStreak,
-    bestCombo: profile.bestCombo, glasses: profile.totalWater, activeDays: Object.keys(days).length,
+    bestCombo: profile.bestCombo, activeDays: Object.keys(days).length,
     badgeCount: Object.keys(tiers).length, rate30: scheduled ? Math.floor((completed * 100) / scheduled) : null,
     last7: keys,
     exercises: EXERCISES.map(e => ({
@@ -301,29 +287,22 @@ export function mockCall(method: string, a: unknown[]): unknown {
 
     case 'setSetting': settings = { ...settings, [a[0] as SettingKey]: a[1] } as Settings; armedDue = 0; return { ...settings }
     case 'resetSettings': settings = { ...DEFAULTS }; armedDue = 0; return { ...settings }
-    case 'resetStats': profile.xp = 0; profile.totalBreaks = 0; profile.totalSeconds = 0; profile.totalWater = 0
+    case 'resetStats': profile.xp = 0; profile.totalBreaks = 0; profile.totalSeconds = 0
       profile.streak = 0; profile.longestStreak = 0; profile.combo = 0; profile.bestCombo = 0
-      profile.waterDays = 0; profile.perfectDays = 0
+      profile.perfectDays = 0
       for (const k of Object.keys(tiers)) delete tiers[k]
       for (const k of Object.keys(exTotal)) exTotal[k] = 0
       return true
 
     case 'startBreak': openBreak(); return breakJson()
     case 'setExercise': if (session) session.exerciseId = a[0] as string; return true
-    case 'togglePause': {
-      const s = session
-      if (s) { if (s.runStart) { s.banked = elapsedMs(s); s.runStart = 0 } else s.runStart = Date.now() }
-      return breakJson()
-    }
+    case 'goBreak': if (session && !session.startedAt) session.startedAt = Date.now(); return breakJson()
     case 'finishBreak': {
       const s = session!
-      const ms = elapsedMs(s)
-      s.seconds = Math.floor(ms / 1000); s.full = ms >= s.totalMs; s.banked = ms; s.runStart = 0
-      if (settings.track_water) { s.stage = 'water'; return 'water' }
-      commit(0); return 'reward'
+      s.seconds = Math.floor(elapsedMs(s) / 1000)
+      commit(); return 'reward'
     }
     case 'skipBreak': profile.combo = 0; session = null; return true
-    case 'commitBreak': return commit(a[0] as number)
     case 'closeReward': session = null; return true
 
     case 'setEnabled': settings.enabled = a[0] as boolean; armedDue = 0; return true

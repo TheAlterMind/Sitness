@@ -15,7 +15,6 @@ const BADGE_GOAL: Record<string, [string, string]> = {
   ten: ['Finish breaks, any exercise counts', 'breaks'],
   combo5: ['Take breaks in a row without skipping one', 'in a row'],
   streak3: ['Hit your daily goal several days in a row', 'days'],
-  water: ['Days you drank your full water goal', 'days'],
   perfect: ['Days you took every break on your schedule', 'days'],
   hour: ['Total time spent moving in breaks', 'minutes'],
   rounded: ['Try every exercise at least once', 'exercises'],
@@ -77,7 +76,7 @@ export function Stats({ onBack }: { onBack: () => void }) {
           <Grid.Item><Tile value={s.activeDays ? (s.totalBreaks / s.activeDays).toFixed(1) : '—'} label="AVG PER DAY" /></Grid.Item>
           <Grid.Item><Tile value={s.rate30 === null ? '—' : `${s.rate30}%`} label="30-DAY RATE" /></Grid.Item>
           <Grid.Item><Tile value={s.bestCombo} label="BEST COMBO" /></Grid.Item>
-          <Grid.Item><Tile value={s.glasses} label="GLASSES" /></Grid.Item>
+          <Grid.Item><Tile value={s.minutes} label="MINUTES" /></Grid.Item>
           <Grid.Item><Tile value={s.activeDays} label="ACTIVE DAYS" /></Grid.Item>
         </Grid>
       </section>

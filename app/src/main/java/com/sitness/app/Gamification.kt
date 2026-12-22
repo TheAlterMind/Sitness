@@ -91,7 +91,6 @@ object Gamification {
         Badge("ten", "Getting Loose", listOf(10, 20, 50, 100, 500, 1000), { "$it breaks finished" }, { "$it breaks" }) { StatsStore.totalBreaks(it) },
         Badge("combo5", "On a Roll", listOf(5, 10, 20, 50), { "$it breaks back to back" }, { "$it back to back" }) { StatsStore.bestCombo(it) },
         Badge("streak3", "On Track", listOf(3, 7, 14, 30, 100), { "Goal hit $it days running" }, { "$it days running" }) { StatsStore.longestStreak(it) },
-        Badge("water", "Well Watered", listOf(1, 5, 10, 30, 100), { if (it == 1) "Water goal hit" else "Water goal hit on $it days" }, { if (it == 1) "1 day at your water goal" else "$it days at your water goal" }) { StatsStore.waterDays(it) },
         Badge("perfect", "Clean Sheet", listOf(1, 5, 10, 30, 100), { if (it == 1) "A day with every break taken" else "$it days with every break taken" }, { if (it == 1) "1 perfect day" else "$it perfect days" }) { StatsStore.perfectDays(it) },
         Badge("hour", "In Motion", listOf(60, 300, 600, 1500, 3000), { "$it minutes of breaks" }, { "$it minutes" }) { StatsStore.totalSeconds(it) / 60 },
         Badge("rounded", "Well Rounded", listOf(Exercises.IDS.size), { "Tried all ${Exercises.IDS.size} exercises" }, { "Try all ${Exercises.IDS.size} exercises" }) { c -> Exercises.IDS.count { StatsStore.totalCount(c, it) > 0 } },
@@ -108,13 +107,12 @@ object Gamification {
     }
 
     /**
-     * Counts today's water and perfect day (once each per day), re-checks every badge, pays the
+     * Counts today's perfect day (once per day), re-checks every badge, pays the
      * XP for each tier newly reached and returns them, lowest first.
      */
     fun evaluate(c: Context): List<Unlock> {
         StatsStore.ensureBadgeTiers(c)
         val today = StatsStore.today(c)
-        if (Prefs.waterGoal(c) > 0 && today.water >= Prefs.waterGoal(c)) StatsStore.countDayOnce(c, "waterHit", "waterDays")
         if (today.completed >= Prefs.dailyGoal(c) && today.skipped == 0 && today.missed == 0) StatsStore.countDayOnce(c, "perfectHit", "perfectDays")
 
         val out = ArrayList<Unlock>()

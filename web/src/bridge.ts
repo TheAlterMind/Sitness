@@ -48,10 +48,9 @@ export const api = {
 
   startBreak: () => call<BreakInfo>('startBreak'),
   setExercise: (id: string) => call<boolean>('setExercise', id),
-  togglePause: () => call<BreakInfo>('togglePause'),
+  goBreak: () => call<BreakInfo>('goBreak'),
   finishBreak: () => call<Flow>('finishBreak'),
   skipBreak: () => call<boolean>('skipBreak'),
-  commitBreak: (glasses: number) => call<Reward>('commitBreak', glasses),
   closeReward: () => call<boolean>('closeReward'),
 
   setEnabled: (on: boolean) => call<boolean>('setEnabled', on),

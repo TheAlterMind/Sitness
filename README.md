@@ -51,9 +51,9 @@ Notification permission is requested automatically.
 break, with the countdown in the middle and a contextual line beneath it that says whatever
 matters most: your combo, how close the next level is, or how many breaks are left to protect
 your streak. Outside your hours the ring reads "Off hours" and the line gives the next break
-time. Two chips sit just under the header, each the same size as the buttons below: breaks
-today (clock) and water today (cup), icon plus number, with a soft accent fill that grows
-towards the daily goal (one per break time in your schedule). Two buttons at the bottom: Break now, and Pause. Pause opens a sheet:
+time. Under the ring, a needle meter (styled after an audio level meter) shows breaks today: the
+scale runs from 0 to the daily goal (one per break time in your schedule), with a numbered long
+tick per break, and the needle and a violet band sit at the count. Two buttons at the bottom: Break now, and Pause. Pause opens a sheet:
 30 minutes, 1 hour, 2 hours, rest of today, or Turn off reminders (nothing until you turn them
 back on). While paused the ring says Paused with when it ends ("until 14:30", or "until
 tomorrow"), and the button reads Resume; while off, it reads Turn on.
@@ -71,12 +71,14 @@ the opposite way.
 - The header icons stay, so every screen is reachable without swiping. With "reduce motion" on,
   screens switch without sliding.
 
-**Break** — a vessel that fills with liquid as the break elapses (five minutes by default). Below it, a
-swipeable card carrying one exercise. The break opens on whichever exercise you
-have done least today; swipe left or right to pick a different one. Pause and skip
-are icons at the top. Done is a single button at the bottom.
-
-**Water** — one question, a counter, Done.
+**Break** — one screen in two states. First you choose: swipeable cards, one per exercise. Then a vessel fills with
+water over the break length (five minutes by default) while you do the exercise and drink a glass of water; the
+countdown reads inside it, and there is no pause. The break opens on whichever exercise you
+have done least today (the same one the reminder named); swipe left or right to pick a different one.
+Each card has an illustration of its exercise (`web/src/assets/exercises/`). Skip is an icon at the top. The button
+reads "Let's go!": tapping it locks in the exercise, the cards give way to the vessel with its countdown and the
+exercise name, and from then on everything is automatic. When the vessel is full the break counts by itself and the reward
+appears. There is no Done button, no minimum time and no water screen: a glass of water is part of every break.
 
 **Reward** — XP counts up from zero, an itemised breakdown shows where it came
 from, the level bar animates, and any badge tier the break reached is listed with its XP.
@@ -87,7 +89,7 @@ bursts out from behind it, the lines rise in one after another and the XP counts
 
 **Stats** — a hero card with the current streak (and your best), your level and title, and the
 XP to the next level; six tiles (breaks done, average per active day, 30-day rate, best combo,
-glasses, active days); exercise balance; the last seven days; and the badges, each with its
+minutes, active days); exercise balance; the last seven days; and the badges, each with its
 medallion, tier, and progress to the next target (dimmed until earned). Below are Export (a JSON copy) and Reset, which uses the same confirmation
 as the one in Settings. A **?** on the hero card opens a short "How it works" sheet
 that explains the rings, XP and levels, combo and streak. The same sheet opens by itself once,
@@ -118,9 +120,8 @@ turn off **Reset the rotation daily** to weigh all-time totals instead.
 
 ```
 base 10   break completed
-   +5     went the full duration        (toggleable)
    +5     exercised
-   +4     per glass of water
+   +5     a glass of water (every break includes one)
    x      combo: +0.1 per consecutive break, capped at 2.0
    x      difficulty: casual 0.8 / standard 1.0 / hardcore 1.3
   +50     daily goal reached
@@ -131,7 +132,8 @@ base 10   break completed
 The streak bonus and milestones are paid when the day's goal is reached, are not multiplied by
 combo or difficulty, and are never taken back: a broken streak only resets the bonus to its start.
 
-Tapping Done in under 30 seconds earns nothing and counts as a skipped break.
+Every finished break counts, however quick: there is no minimum time. Only skipping or ignoring a
+break costs you.
 
 **Levels** cost `50 × (L-1) × L` cumulative XP — 100, 300, 600, 1000, 1500 — each
 with a title from Desk Dweller up to Perpetual. **Streaks** count days you hit the
@@ -148,16 +150,15 @@ and pays `50 × 2^(tier−1)` XP (50, 100, 200, 400, 800, 1600); the two one-off
 | Getting Loose | breaks finished | 10, 20, 50, 100, 500, 1000 |
 | On a Roll | best combo | 5, 10, 20, 50 |
 | On Track | longest goal streak, days | 3, 7, 14, 30, 100 |
-| Well Watered | days the water goal was hit | 1, 5, 10, 30, 100 |
 | Clean Sheet | days with every break taken, none skipped or missed | 1, 5, 10, 30, 100 |
-| In Motion | minutes of breaks | 60, 300, 600, 1500, 3000 |
+| In Motion | minutes of breaks (time on the break screen, at most the break length each) | 60, 300, 600, 1500, 3000 |
 | Well Rounded | all six exercises tried | one-off |
 | Flat Out | times on the floor | 10, 20, 50, 100 |
 
 The medallion frame gains detail per tier: notches, a second ring, laurels, then a wreath and a star.
 When tiers first arrived, tiers already passed were granted quietly (no splash, no XP), and past
-water and perfect days were counted from the history against the goals of that day the app first
-ran them. In the browser preview, `?demo=tiers` fills the counts to show every frame, and `?gallery=splash` shows every splash
+perfect days were counted from the history against the goals of that day the app first
+ran them. The Well Watered badge was retired when water stopped being tracked separately; anything it paid stays. In the browser preview, `?demo=tiers` fills the counts to show every frame, and `?gallery=splash` shows every splash
 side by side (tap one to play it full screen).
 
 ---
@@ -165,7 +166,7 @@ side by side (tap one to play it full screen).
 ## Defaults
 
 60-minute interval, 5-minute break, 09:55–17:55, Monday to Friday, 8 breaks a day,
-8 glasses of water, standard scoring, violet accent, system theme.
+standard scoring, violet accent, system theme.
 
 **Limits the sliders enforce** (the app enforces them too, and a value saved under older limits
 is brought back inside when it is read): remind every 15–60 minutes in steps of 5, break length
@@ -199,18 +200,16 @@ finished, snoozed or paused:
 - Opening the app, leaving Settings, a reboot or an update never shifts anything.
 
 **What happens when a break is due.** If the app is open in front of you, the break simply starts
-(you are moved to the break screen when the countdown reaches zero). Otherwise you get a
-notification to tap, or the full-screen takeover if **Take over the screen** is on. If you are still
-on a Water or Reward screen, the break waits behind a notification rather than replacing it.
+(you are moved to the break screen at once). Otherwise you get a
+notification that names an exercise and reminds you to drink a glass of water; tap it to open the break screen, or the full-screen takeover if **Take over the screen** is on. If you are still
+on a Reward screen, the break waits behind a notification rather than replacing it.
 
-The default 09:55–17:55 at 60 minutes gives nine breaks a day (09:55 … 17:55). Both daily goals
-follow the schedule: the breaks goal is the number of break times in the day (nine here), and the
-water goal is one glass per break time (none while water tracking is off, which also hides the cup
-chip). Change the interval or the hours and the goals change with them; there are no separate goal
-sliders. Each break uses part of its hour (the break itself, then water and the
-reward screen), so the countdown after one starts a few minutes short of 60.
+The default 09:55–17:55 at 60 minutes gives nine breaks a day (09:55 … 17:55). The daily
+goal follows the schedule: it is the number of break times in the day (nine here), and each break
+includes a glass of water, so there is no separate water goal. Change the interval or the hours and the goal
+changes with it; there is no goal slider.
 
-Settings are in collapsible groups (Rhythm, How it alerts you, During the break, Water, Goals and
+Settings are in collapsible groups (Rhythm, How it alerts you, During the break, Goals and
 scoring, Appearance, Reliability, Data; one open at a time, Rhythm first). A "Your break times" card
 above them lists the times the interval and the day's hours produce, as you change them, and a row that
 depends on another says which setting to turn on. Sliders follow your finger smoothly and show
@@ -234,7 +233,7 @@ WebView blocks it, and the built page carries a Content-Security-Policy with
 app/src/main/java/com/sitness/app/
   MainActivity.kt        Hosts the WebView; reminder taps open straight into a break
   NativeBridge.kt        The one door the page uses: call(method, argsJson) -> JSON
-  BreakSession.kt        The break in progress (break -> water -> reward), persisted
+  BreakSession.kt        The break in progress (break -> reward), persisted
   SettingsSpec.kt        Every setting the page may change, with enforced limits
   SitnessApp.kt          Application: applies the theme
   Scoring.kt             Turns a finished break into XP and badges
@@ -255,13 +254,13 @@ web/src/
                          Stats, Home and Settings (one order for taps, swipes and Back)
   bridge.ts              Typed wrapper over the Native bridge (mock in a browser)
   mock.ts                Stand-in for the app so the UI runs in a plain browser
-  screens/               Home, Break, Water, Reward, Stats, Settings
+  screens/               Home, Break, Reward, Stats, Settings
   settingsSchema.ts      The settings screen, described as data
   swipe.ts               Horizontal screen swipes (edge guard, ignores sliders and sheets)
   errors.ts              Plain-language messages for failed calls; the raw error goes to the console
   resetStats.ts          The one "reset statistics" flow, shared by Stats and Settings
   fonts.ts, scale.ts     Font and interface-size preferences (kept on the page, per device)
-  components/            Ring, Vessel (animated), BarChart, ChipCounter, HelpSheet, icons
+  components/            Ring, Vessel (animated), BarChart, BreakMeter, ChipCounter, HelpSheet, icons
   theme.ts, styles.css   Accent colours, light/dark tokens
 ```
 
@@ -271,7 +270,7 @@ The UI adapts to the space it gets, which matters for tablets, landscape phones 
 preview:
 
 - **Phone portrait** is the base layout.
-- **Wide windows** (tablet, desktop): the app is a centred column; Home, Break, Water and Reward
+- **Wide windows** (tablet, desktop): the app is a centred column; Home, Break and Reward
   stay phone-width, Settings is one comfortable column, Stats uses two columns from 880px, and
   bottom sheets stay phone-width instead of stretching across the window.
 - **Landscape phones and other short screens**: Home puts the ring on the left and the status and

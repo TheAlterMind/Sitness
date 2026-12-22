@@ -38,7 +38,7 @@ export const GROUPS: Group[] = [
     items: [
       { kind: 'switch', key: 'enabled', title: 'Reminders on', desc: 'Turns the whole schedule on or off' },
       { kind: 'slider', key: 'interval_minutes', title: 'Remind me every', desc: 'Breaks land on fixed times, counted from your start of day', min: 15, max: 60, step: 5, unit: 'min' },
-      { kind: 'slider', key: 'break_minutes', title: 'Break length', desc: 'Minutes per break', min: 1, max: 15, unit: 'min' },
+      { kind: 'slider', key: 'break_minutes', title: 'Break length', desc: 'How long the water circle takes to fill after you tap Let\'s go!. The break counts when it is full', min: 1, max: 15, unit: 'min' },
       { kind: 'time', key: 'day_start', title: 'Start of day' },
       { kind: 'time', key: 'day_end', title: 'End of day', desc: 'Same as the start means all day' },
       { kind: 'multi', key: 'active_days', title: 'Active days', desc: 'Days the schedule runs', options: DAYS, columns: 4 },
@@ -64,7 +64,6 @@ export const GROUPS: Group[] = [
   {
     title: 'During the break',
     items: [
-      { kind: 'switch', key: 'auto_start_timer', title: 'Start the timer automatically', desc: 'Off means you tap play when you are ready' },
       { kind: 'switch', key: 'keep_screen_awake', title: 'Keep the screen awake' },
       { kind: 'multi', key: 'exercise_pool', title: 'Exercises in rotation', desc: 'Which movements the app can offer', options: EXERCISE_OPTIONS, columns: 1 },
       { kind: 'select', key: 'rotation', title: 'Which one comes up', options: [
@@ -73,17 +72,11 @@ export const GROUPS: Group[] = [
     ],
   },
   {
-    title: 'Water',
-    items: [
-      { kind: 'switch', key: 'track_water', title: 'Track water', desc: 'Off skips the water screen entirely' },
-      { kind: 'slider', key: 'default_glasses', title: 'Starting count', desc: 'What the water screen opens on', dependsOn: 'track_water', min: 0, max: 4 },    ],
-  },
-  {
     title: 'Goals and scoring',
-    items: [      { kind: 'slider', key: 'streak_grace', title: 'Streak grace days', desc: 'Active days you can miss before the streak resets', min: 0, max: 3 },
+    items: [
+      { kind: 'slider', key: 'streak_grace', title: 'Streak grace days', desc: 'Active days you can miss before the streak resets', min: 0, max: 3 },
       { kind: 'select', key: 'difficulty', title: 'Scoring difficulty', options: [
         { label: 'Casual (0.8x XP)', value: 'casual' }, { label: 'Standard (1.0x XP)', value: 'standard' }, { label: 'Hardcore (1.3x XP)', value: 'hardcore' }] },
-      { kind: 'switch', key: 'full_duration_bonus', title: 'Bonus for the full duration', desc: 'Worth 5 XP' },
     ],
   },
   {

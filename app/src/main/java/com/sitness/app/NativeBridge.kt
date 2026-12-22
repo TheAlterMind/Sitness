@@ -70,14 +70,9 @@ class NativeBridge(private val activity: MainActivity) {
 
         "startBreak" -> { beginBreak(manual = true); breakInfo() }
         "setExercise" -> { BreakSession.setExercise(c, a.getString(0)); true }
-        "togglePause" -> { BreakSession.togglePause(c); breakInfo() }
+        "goBreak" -> { BreakSession.go(c); breakInfo() }
         "finishBreak" -> { val stage = BreakSession.finish(c); activity.syncWindow(); stage }
         "skipBreak" -> { BreakSession.skip(c); activity.syncWindow(); true }
-        "commitBreak" -> {
-            BreakSession.commit(c, a.getInt(0))
-            activity.syncWindow()
-            reward()
-        }
         "closeReward" -> { BreakSession.closeReward(c); true }
 
         "setEnabled" -> {
@@ -158,8 +153,7 @@ class NativeBridge(private val activity: MainActivity) {
             .put("xp", xp)
             .put("level", levelJson(xp))
             .put("today", JSONObject()
-                .put("completed", today.completed).put("goal", Prefs.dailyGoal(c))
-                .put("water", today.water).put("waterGoal", Prefs.waterGoal(c)))
+                .put("completed", today.completed).put("goal", Prefs.dailyGoal(c)))
             .put("combo", StatsStore.combo(c))
             .put("streak", StatsStore.streak(c))
             .put("showLine", Prefs.showLine(c))
@@ -194,10 +188,6 @@ class NativeBridge(private val activity: MainActivity) {
             .put("running", BreakSession.isRunning(c))
             .put("exerciseId", BreakSession.exerciseId(c))
             .put("exercises", exercisesJson())
-            .put("elapsedSeconds", BreakSession.elapsedSeconds(c))
-            .put("defaultGlasses", Prefs.defaultGlasses(c))
-            .put("waterToday", StatsStore.today(c).water)
-            .put("waterGoal", Prefs.waterGoal(c))
     }
 
     private fun reward(): JSONObject? {
@@ -254,7 +244,6 @@ class NativeBridge(private val activity: MainActivity) {
             .put("streak", StatsStore.streak(c))
             .put("bestStreak", StatsStore.longestStreak(c))
             .put("bestCombo", StatsStore.bestCombo(c))
-            .put("glasses", StatsStore.totalWater(c))
             .put("activeDays", StatsStore.activeDaysCount(c))
             .put("badgeCount", earned)
             .put("rate30", if (scheduled == 0) JSONObject.NULL else completed * 100 / scheduled)
